@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 꺼진 도시 · 복구 본부</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+<style>
+  /* 학습자 휴대폰 화면 · 가로 360px 에서 넘치지 않게 모든 칸을 폭 안에 가둠(명세 7절) */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0d1424; color: #eef2fb; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 16px; line-height: 1.5; }
+  body { overflow-wrap: anywhere; word-break: keep-all; }
+  .쪽 { width: 100%; max-width: 560px; margin: 0 auto; padding: 12px 12px 90px; }
+  h1 { font-size: 21px; margin: 6px 0 12px; color: #ffd34d; }
+  h2 { font-size: 18px; margin: 0 0 8px; color: #ffd34d; }
+  h3 { font-size: 16px; margin: 10px 0 6px; color: #cfd8ee; }
+  p { margin: 6px 0; }
+  label { display: block; font-size: 15px; margin: 12px 0 4px; color: #cfd8ee; }
+  input, select, textarea { width: 100%; max-width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a4a70; background: #16203a; color: #fff; min-height: 46px; }
+  button { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; background: #2b3a60; color: #fff; cursor: pointer; max-width: 100%; }
+  button:disabled { opacity: .38; cursor: not-allowed; }
+  button.주 { background: #ffd34d; color: #1a1a1a; }
+  button.눌림 { background: #ffd34d; color: #1a1a1a; box-shadow: inset 0 0 0 2px #fff; }
+  button.위험 { background: #b83232; }
+  .큰단추 { width: 100%; font-size: 18px; padding: 14px; margin-top: 14px; }
+  .칸 { background: #141d33; border: 1px solid #26345a; border-radius: 14px; padding: 12px; margin: 10px 0; }
+  .머리 { position: sticky; top: 0; z-index: 5; background: #0d1424ee; padding: 8px 0 6px; border-bottom: 1px solid #26345a; margin-bottom: 6px; }
+  .머리줄 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .머리줄 b { font-size: 17px; color: #ffd34d; }
+  .작게 { font-size: 14px; color: #9fb0d6; }
+  .부하 { display: inline-block; padding: 2px 8px; border-radius: 8px; background: #1e2a48; font-size: 14px; margin: 2px 4px 2px 0; }
+  .부하.경고 { background: #5a1a1a; color: #ffb3b3; }
+  .시간 { height: 8px; background: #1e2a48; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .시간 i { display: block; height: 100%; background: #ffd34d; width: 0; transition: width .9s linear; }
+  .띠 { border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 15px; }
+  .띠.붉 { background: #4a1515; border: 1px solid #ff4d4d; color: #ffd6d6; }
+  .띠.노 { background: #3b3212; border: 1px solid #ffd34d; color: #fff1b8; }
+  .띠.푸 { background: #15284a; border: 1px solid #4f78b8; }
+  .줄 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .자원점 { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .보유 { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 16px; }
+  .시설 { border-top: 1px dashed #2c3a60; padding-top: 8px; margin-top: 8px; }
+  .시설제목 { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .불 { color: #ffd34d; }
+  .꺼짐 { color: #6f7fa6; }
+  .투입칸 { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin-top: 6px; }
+  .투입칸 > div { background: #1a2542; border-radius: 10px; padding: 6px; text-align: center; min-width: 0; }
+  .투입칸 .단추둘 { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
+  .투입칸 button { min-width: 44px; padding: 6px 0; flex: 1; }
+  .방법 { background: #1a2542; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+  .방법.고름 { outline: 2px solid #ffd34d; }
+  .안건 { border: 1px solid #2c3a60; border-radius: 12px; padding: 10px; margin: 8px 0; }
+  .안건제목 { font-weight: 700; }
+  .태그목록 { list-style: none; padding: 0; margin: 6px 0; }
+  .태그목록 li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1f2b4a; font-size: 15px; }
+  .태그목록 li .빈 { color: #ff8a8a; }
+  .좋음 { color: #6fe08a; }
+  .넘음 { color: #ff8a8a; }
+  details { background: #141d33; border: 1px solid #26345a; border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+  summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+  ul.글 { padding-left: 18px; margin: 6px 0; }
+  .알림 { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; width: calc(100% - 24px); max-width: 536px; padding: 12px 14px; border-radius: 12px; font-size: 15px; display: none; z-index: 10; }
+  .알림.켬 { display: block; }
+  .알림.나쁨 { background: #7a1f1f; color: #fff; }
+  .알림.좋음 { background: #1f6a35; color: #fff; }
+  .대기 { text-align: center; padding: 30px 8px; color: #cfd8ee; }
+  .카드 dt { font-weight: 700; color: #cfd8ee; margin-top: 6px; }
+  .카드 dd { margin: 2px 0 0; }
+  .시험단추 { width: 100%; min-height: 120px; font-size: 22px; background: #ffd34d; color: #1a1a1a; border-radius: 18px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="쪽" id="쪽"></div>
+<div class="알림" id="알림"></div>
+<script src="base.js"></script>
+<script>
+// 불 꺼진 도시 · 학습자 휴대폰 화면 · 2026-12-07 SOL · 계약서 개발/명세_v1.md 7절
+// 화면 문장은 보기의 글(시나리오 json · 기획 v1_0 원문)에서 꺼내 씁니다. 단추 낱말만 이 파일에서 정합니다.
+const 바탕 = 서버바탕();
+const 쪽 = document.getElementById('쪽');
+const 저장열쇠 = 'city나';
+let 나 = null;
+try { 나 = JSON.parse(localStorage.getItem(저장열쇠) || 'null'); } catch (e) { 나 = null; }
+let v = null;               // 마지막으로 받은 보기
+let 시계차 = 0;             // 서버시각 - 내 시계
+let 듣기 = null;
+// 입력 상태는 변수에 두고 다시 그릴 때 되살림(명세 6절 4)
+const 작성 = { 보낸구역: '', 받는구역: '', 유형: '교환', 보냄자원: '', 수: 1, 받음자원: '' };
+let 질문글 = '';
+let 입장칸 = { 방: new URLSearchParams(location.search).get('r') || '', 팀: '', 이름: '', 번호: '' };
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+
+function 알림(글, 좋음) {
+  const a = document.getElementById('알림');
+  a.textContent = 글; a.className = '알림 켬 ' + (좋음 ? '좋음' : '나쁨');
+  clearTimeout(알림._t); 알림._t = setTimeout(() => { a.className = '알림'; }, 좋음 ? 1500 : 3000);
+}
+function 자원색(id) { const r = (v && v.자원 || []).find(x => x.id === id); return r ? r.색 : '#888'; }
+function 자원글(o) {
+  if (!o) return '';
+  return Object.keys(o).filter(k => o[k]).map(k => `<span><i class="자원점" style="background:${자원색(k)}"></i>${글안전(k)} ${o[k]}</span>`).join(' ') || '<span class="작게">없음</span>';
+}
+function 합(o) { return Object.values(o || {}).reduce((a, b) => a + (Number(b) || 0), 0); }
+function 시각(ms) { const d = new Date(ms); return d.toTimeString().slice(0, 8); }
+function 가짐(r) { return v && v.나 && v.나.역할들.includes(r); }
+function 역할이름(r) { return (v && v.역할이름 && v.역할이름[r]) || (r + '번'); }
+
+// ---------- 입장 ----------
+async function 입장화면() {
+  const 방 = await api('room');
+  // 입력 중이면 값 지킴
+  if (document.getElementById('입방')) 입장칸 = 입장값();
+  if (방.오류 || !방.있음) {
+    쪽.innerHTML = `<h1>불 꺼진 도시</h1><div class="대기">강사님이 방을 열면 입장할 수 있습니다</div>`;
+    clearTimeout(입장화면._t); 입장화면._t = setTimeout(입장화면, 5000);
+    return;
+  }
+  const 선택 = 방.팀목록.map(t => `<option value="${t.팀}"${String(t.팀) === String(입장칸.팀) ? ' selected' : ''}>${t.팀}팀 · ${글안전(t.구역이름들.join(' · '))}</option>`).join('');
+  쪽.innerHTML = `<h1>불 꺼진 도시</h1>
+    <label for="입방">방 코드</label><input id="입방" inputmode="numeric" maxlength="4" autocomplete="off">
+    <label for="입팀">팀</label><select id="입팀"><option value="">팀을 고르십시오</option>${선택}</select>
+    <label for="입이름">이름</label><input id="입이름" maxlength="12" autocomplete="off">
+    <label for="입번호">개인 번호 4자리</label><input id="입번호" inputmode="numeric" maxlength="4" autocomplete="off">
+    <button class="주 큰단추" id="입장">입장</button>
+    <p class="작게">같은 이름과 개인 번호로 다시 들어오면 내 역할 화면으로 돌아옵니다.</p>`;
+  document.getElementById('입방').value = 입장칸.방;
+  document.getElementById('입이름').value = 입장칸.이름;
+  document.getElementById('입번호').value = 입장칸.번호;
+  document.getElementById('입장').onclick = 입장하기;
+}
+function 입장값() {
+  return { 방: document.getElementById('입방').value.trim(), 팀: document.getElementById('입팀').value,
+    이름: document.getElementById('입이름').value.trim(), 번호: document.getElementById('입번호').value.trim() };
+}
+async function 입장하기() {
+  입장칸 = 입장값();
+  if (!/^\d{4}$/.test(입장칸.방)) return 알림('방 코드 4자리를 넣어 주십시오');
+  if (!입장칸.팀) return 알림('팀을 골라 주십시오');
+  if (!입장칸.이름) return 알림('이름을 넣어 주십시오');
+  if (!/^\d{4}$/.test(입장칸.번호)) return 알림('개인 번호는 숫자 4자리입니다');
+  const r = await api('join', { 방: 입장칸.방, 팀: Number(입장칸.팀), 이름: 입장칸.이름, 번호: 입장칸.번호 });
+  if (r.오류) return 알림(r.오류);
+  나 = { id: r.id, 열쇠: r.열쇠 };
+  localStorage.setItem(저장열쇠, JSON.stringify(나));
+  붙기();
+}
+function 나가기() {
+  localStorage.removeItem(저장열쇠); 나 = null; v = null;
+  if (듣기) { 듣기.close(); 듣기 = null; }
+  입장화면();
+}
+
+// ---------- 실시간 ----------
+function 붙기() {
+  if (듣기) 듣기.close();
+  듣기 = new EventSource(`${바탕}/api/events?id=${encodeURIComponent(나.id)}&key=${encodeURIComponent(나.열쇠)}`);
+  듣기.onmessage = e => {
+    const 받은 = JSON.parse(e.data);
+    if (받은.없음) return 나가기();
+    v = 받은; 시계차 = v.서버시각 - Date.now();
+    그리기();
+  };
+  듣기.onerror = async () => {
+    if (듣기 && 듣기.readyState === EventSource.CLOSED) {
+      const r = await api(`me?id=${encodeURIComponent(나.id)}&key=${encodeURIComponent(나.열쇠)}`);
+      if (r.상태코드 === 401) return 나가기();
+      setTimeout(붙기, 2000);
+    }
+  };
+}
+async function 보내기(행동) {
+  const r = await api('act', { id: 나.id, 열쇠: 나.열쇠, 행동 });
+  if (r.상태코드 === 401) { 알림(r.오류); return 나가기(); }
+  if (r.오류) { 알림(r.오류); return r; }
+  if (r.결과 === '차단기취소') 알림(v.글.알림.차단기);
+  else if (r.결과 === '반려') 알림('반려 · ' + (r.사유 || ''));
+  else if (r.결과 === '점등' && r.안켜진 && r.안켜진.length) 알림('점등 · ' + r.켜진.join(', ') + ' · 아직 · ' + r.안켜진.join(', '), true);
+  else 알림('처리했습니다', true);
+  return r;
+}
+
+// ---------- 그리기 ----------
+function 그리기() {
+  if (!v || !v.나) return;
+  // 초점과 커서 자리 지키기
+  const 초점 = document.activeElement && document.activeElement.id;
+  const 커서 = 초점 && document.activeElement.selectionStart;
+  const 펼침 = [...document.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k);
+  쪽.innerHTML = 머리() + 본문();
+  펼침.forEach(k => { const d = document.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
+  const 질문 = document.getElementById('질문');
+  if (질문) 질문.value = 질문글;
+  if (초점) {
+    const el = document.getElementById(초점);
+    if (el) { el.focus(); try { if (커서 != null) el.setSelectionRange(커서, 커서); } catch (e) { /* select */ } }
+  }
+  시간그리기();
+}
+function 머리() {
+  const 역할들 = v.나.역할 === '지원' ? `${글안전(v.지원이름)} (${글안전(역할이름(5))})` : v.나.역할들.map(r => `${r}번 ${글안전(역할이름(r))}`).join(' · ');
+  const 부하 = v.내구역.map(z => `<span class="부하${z.경고 ? ' 경고' : ''}">${글안전(z.이름)} · 부하 ${z.부하} / 한계 ${z.한계}</span>`).join('');
+  const 경고 = v.내구역.some(z => z.경고) ? `<div class="띠 붉">${글안전(v.글.알림.과부하경고)}</div>` : '';
+  return `<div class="머리"><div class="머리줄"><b>${v.나.팀}팀</b><span>${글안전(v.내구역.map(z => z.이름).join(' · '))}</span>
+      <span class="작게">${글안전(단계이름[v.단계] || v.단계)}</span></div>
+    <div class="작게">${글안전(v.나.이름)} · ${역할들}</div>
+    <div>${부하}</div>${경고}
+    <div class="시간"><i id="시간막대"></i></div><div class="작게" id="시간글"></div></div>`;
+}
+function 본문() {
+  switch (v.단계) {
+    case '대기': return 상황안내() + 역할카드(true);
+    case '체험': return 체험();
+    case '1차': case '2차': return 복구();
+    case '야경': case '복기': return 끝();
+    default: return '';
+  }
+}
+function 상황안내() {
+  return `<div class="칸"><ul class="글">${(v.글.상황안내 || []).map(s => `<li>${글안전(s)}</li>`).join('')}</ul></div>`;
+}
+function 역할카드(펼침) {
+  const 카드 = (v.역할카드 || []).map(c => `<dl class="카드"><h2>${글안전(c.카드제목 || c.이름)}</h2>
+    <dt>맡은 일</dt><dd>${글안전(c.맡은일)}</dd><dt>개인 화면 확인 정보</dt><dd>${글안전(c.화면정보)}</dd>
+    <dt>조작 단추</dt><dd>${글안전(c.조작)}</dd><dt>팀 회의 필수 기여</dt><dd>${글안전(c.기여)}</dd></dl>`).join('');
+  return 펼침 ? `<div class="칸">${v.나.역할 === '지원' ? `<p class="작게">${글안전(v.지원이름)}</p>` : ''}${카드}</div>`
+    : `<details data-k="카드"><summary>내 역할 카드</summary>${카드}</details>`;
+}
+function 체험() {
+  const 시험 = (v.사건 || []).filter(e => e.종류 === '시험송전').slice(-1)[0];
+  return `<button class="시험단추" data-do="시험송전">시험 송전</button>
+    ${시험 ? `<div class="띠 붉">${글안전(시험.글)}</div>` : ''}${역할카드(false)}`;
+}
+function 내팀사건(e) {
+  if (e.종류 === '강풍' || e.종류 === '완결') return true;
+  if (['차단기', '과부하경고', '점등'].includes(e.종류)) return v.나.구역들.includes(e.구역);
+  return false;
+}
+function 알림띠() {
+  const 목록 = (v.사건 || []).filter(내팀사건).slice(-3).reverse();
+  return 목록.map(e => {
+    if (e.종류 === '강풍') return `<div class="띠 붉"><b>${글안전(v.글.반전.제목)}</b><p>${글안전(v.글.반전.공지)}</p><p>${글안전(v.글.반전.행동지침)}</p></div>`;
+    const 색 = e.종류 === '점등' || e.종류 === '완결' ? '노' : '붉';
+    return `<div class="띠 ${색}">${글안전(e.글)}</div>`;
+  }).join('');
+}
+function 복구() {
+  let s = 알림띠();
+  const 읽기만 = v.나.역할 === '지원';
+  if (읽기만) s += 선로칸(true);
+  if (가짐(1)) s += 배분칸();
+  if (가짐(2) || 가짐(3)) s += 시설칸();
+  if (가짐(4)) s += 감시칸();
+  if (가짐(5)) s += 선로칸(false);
+  if (가짐(6)) s += 기록관칸();
+  s += 태그칸();
+  s += 역할카드(false);
+  s += `<details data-k="규칙"><summary>핵심 규칙 요약</summary><ul class="글">${(v.글.규칙요약 || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul></details>`;
+  s += `<details data-k="유의"><summary>유의 사항</summary><ul class="글">${(v.글.유의사항 || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul></details>`;
+  const 단서 = v.내구역.filter(z => z.단서);
+  if (단서.length) s += `<details data-k="단서"><summary>구역 단서</summary>${단서.map(z => `<p><b>${글안전(z.이름)}</b> · ${글안전(z.단서)}</p>`).join('')}</details>`;
+  return s;
+}
+function 배분칸() {
+  return `<div class="칸"><h2>${글안전(역할이름(1))}</h2>${v.내구역.map(z => `
+    <h3>${글안전(z.이름)}</h3><div class="보유">보유 · ${자원글(z.보유)}</div>
+    ${z.시설.map(f => `<div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '점등' : '꺼짐'}</span></div>
+      <div class="작게">투입 ${합(f.투입)} · ${자원글(f.투입)}</div>
+      <div class="투입칸">${v.자원.map(r => `<div><div><i class="자원점" style="background:${r.색}"></i>${글안전(r.id)} ${(f.투입 || {})[r.id] || 0}</div>
+        <div class="단추둘"><button data-do="투입" data-z="${글안전(z.id)}" data-f="${글안전(f.id)}" data-r="${글안전(r.id)}" data-n="-1" aria-label="${글안전(r.id)} 회수">−</button>
+        <button data-do="투입" data-z="${글안전(z.id)}" data-f="${글안전(f.id)}" data-r="${글안전(r.id)}" data-n="1" aria-label="${글안전(r.id)} 투입">+</button></div></div>`).join('')}</div></div>`).join('')}`).join('')}</div>`;
+}
+function 시설칸() {
+  const 내시설 = [];
+  v.내구역.forEach(z => z.시설.forEach(f => { if (f.방법) 내시설.push({ z, f }); }));
+  return `<div class="칸"><h2>${글안전([2, 3].filter(가짐).map(역할이름).join(' · '))}</h2>${내시설.map(({ z, f }) => `
+    <div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '점등' : '꺼짐'}</span></div>
+    ${f.카드 ? `<p class="작게">${글안전(f.카드)}</p>` : ''}
+    ${f.방법.map((m, i) => `<div class="방법${f.확정방법 === i + 1 ? ' 고름' : ''}">방법 ${i + 1} · ${자원글(m)}${f.확정방법 === i + 1 ? ' <span class="불">확정</span>' : ''}</div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+function 감시칸() {
+  return `<div class="칸"><h2>${글안전(역할이름(4))}</h2>${v.내구역.map(z => {
+    const 보유합 = 합(z.보유);
+    const 안건 = v.안건.filter(a => a.구역 === z.id);
+    return `<h3>${글안전(z.이름)}</h3><p>보유 ${보유합} + 투입 ${z.부하 - 보유합} = 부하 <b class="${z.부하 > z.한계 ? '넘음' : '좋음'}">${z.부하}</b> / 한계 ${z.한계}</p>
+      ${안건.map(a => `<p class="작게">${글안전(a.제목)} · 거래 뒤 예상 <b class="${a.예상부하 > a.한계 ? '넘음' : '좋음'}">${a.예상부하}</b> / ${a.한계}</p>`).join('')}`;
+  }).join('')}</div>`;
+}
+function 선로칸(읽기만) {
+  const 열린이웃 = z => (z ? z.이웃 : []).filter(n => n.열림);
+  if (!작성.보낸구역 || !v.내구역.some(z => z.id === 작성.보낸구역)) 작성.보낸구역 = v.내구역[0] ? v.내구역[0].id : '';
+  const 보낸 = v.내구역.find(z => z.id === 작성.보낸구역);
+  const 이웃들 = 열린이웃(보낸);
+  if (!이웃들.some(n => n.구역 === 작성.받는구역)) 작성.받는구역 = 이웃들[0] ? 이웃들[0].구역 : '';
+  const 간선 = (이웃들.find(n => n.구역 === 작성.받는구역) || {}).간선 || '';
+  const 자원선택 = (id, 값) => `<select id="${id}" data-f="${id}"${읽기만 ? ' disabled' : ''}>${v.자원.map(r => `<option value="${글안전(r.id)}"${r.id === 값 ? ' selected' : ''}>${글안전(r.id)}</option>`).join('')}</select>`;
+  if (!작성.보냄자원) 작성.보냄자원 = v.자원[0].id;
+  if (!작성.받음자원) 작성.받음자원 = v.자원[0].id;
+  const 목록 = v.내구역.map(z => `<h3>${글안전(z.이름)}</h3><div class="보유">보유 · ${자원글(z.보유)}</div>
+    <ul class="글">${z.이웃.map(n => `<li>${글안전(n.이름)} · 간선 ${글안전(n.간선)} · <span class="${n.열림 ? '좋음' : '넘음'}">${n.열림 ? '열림' : '끊김'}</span></li>`).join('')}</ul>`).join('');
+  const 양식 = `<h3>거래 제안</h3>
+    <label for="작보낸">보내는 구역</label><select id="작보낸" data-f="보낸구역"${읽기만 ? ' disabled' : ''}>${v.내구역.map(z => `<option value="${글안전(z.id)}"${z.id === 작성.보낸구역 ? ' selected' : ''}>${글안전(z.이름)}</option>`).join('')}</select>
+    <label for="작받는">받는 구역</label><select id="작받는" data-f="받는구역"${읽기만 ? ' disabled' : ''}>${이웃들.length ? 이웃들.map(n => `<option value="${글안전(n.구역)}"${n.구역 === 작성.받는구역 ? ' selected' : ''}>${글안전(n.이름)} · 간선 ${글안전(n.간선)}</option>`).join('') : '<option value="">열린 간선 없음</option>'}</select>
+    <label for="작유형">방식</label><select id="작유형" data-f="유형"${읽기만 ? ' disabled' : ''}><option value="교환"${작성.유형 === '교환' ? ' selected' : ''}>1대1 동시 교환</option><option value="송전"${작성.유형 === '송전' ? ' selected' : ''}>단방향 송전</option></select>
+    <label for="작보냄">보낼 자원</label>${자원선택('작보냄', 작성.보냄자원)}
+    ${작성.유형 === '송전' ? `<label for="작수">보낼 수</label><select id="작수" data-f="수"${읽기만 ? ' disabled' : ''}>${[1, 2, 3, 4].map(n => `<option value="${n}"${Number(작성.수) === n ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : `<label for="작받음">받을 자원</label>${자원선택('작받음', 작성.받음자원)}`}
+    ${읽기만 ? '' : `<button class="주 큰단추" data-do="제안보내기"${간선 ? '' : ' disabled'}>제안 보내기</button>`}
+    <p class="작게">${글안전(v.글.알림.거래제안)}</p>`;
+  const 보낸제안 = v.보낸제안.length ? `<h3>보낸 제안</h3>${v.보낸제안.slice(0, 8).map(x => `<div class="안건"><div class="안건제목">${x.번호}번 · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))}</div>
+      <div class="작게">${글안전(요약(x))}</div><div class="줄"><span class="${상태색(x.상태)}">${글안전(상태글(x))}</span>
+      ${!읽기만 && x.상태 === '대기' ? `<button class="위험" data-do="제안취소" data-id="${글안전(x.id)}">취소</button>` : ''}</div></div>`).join('')}` : '';
+  const 받은 = v.받은제안기록.length ? `<h3>받은 제안 결과</h3>${v.받은제안기록.slice(0, 5).map(x => `<p class="작게">${x.번호}번 · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))} · <span class="${상태색(x.상태)}">${글안전(상태글(x))}</span></p>`).join('')}` : '';
+  return `<div class="칸"><h2>${글안전(역할이름(5))}</h2>${목록}${양식}${보낸제안}${받은}
+    <details data-k="질문예시"><summary>현장 협상 질문 예시</summary><ul class="글">${(v.글.질문예시 || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul></details></div>`;
+}
+function 이름(id) { const z = v.구역목록.find(x => x.id === id); return z ? z.이름 : id; }
+function 요약(x) { return `${x.유형 === '송전' ? '송전' : '1대1 교환'} · 보냄 ${x.보냄.자원} ${x.보냄.수}${x.받음 ? ` · 받음 ${x.받음.자원} ${x.받음.수}` : ''} · 간선 ${x.간선}`; }
+function 상태글(x) { return { 대기: '상대 승인 기다림', 성사: '성사', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' }[x.상태] + (x.사유 ? ` · ${x.사유}` : ''); }
+function 상태색(s) { return s === '성사' ? '좋음' : s === '대기' ? '작게' : '넘음'; }
+function 짧은이름(이름) { return String(이름 || '').split(' ').slice(1).join(' ') || 이름; }
+function 시설이름(id) { for (const z of v.내구역) for (const f of z.시설) if (f.id === id) return 짧은이름(f.이름); return id; }
+function 태그값글(r, t) {
+  if (!t) return '';
+  // 한 역할이 시설 둘 이상을 맡으면(2팀) 시설마다 방법
+  if ((r === 2 || r === 3) && t.값 && typeof t.값 === 'object') return Object.entries(t.값).map(([id, m]) => `${시설이름(id)} 방법 ${m}`).join(' · ') + (t.완료 ? '' : ' · 고르는 중');
+  if ((r === 2 || r === 3) && t.값 === true) return '확인';
+  if (r === 2 || r === 3) return `방법 ${t.값}`;
+  if (r === 5 && t.값 !== true) return `간선 ${t.값}`;
+  return '확인';
+}
+function 기록관칸() {
+  return `<div class="칸"><h2>${글안전(역할이름(6))}</h2>${v.안건.length ? v.안건.map(a => {
+    const 빈 = [1, 2, 3, 4, 5].filter(r => !a.태그[r] || !a.태그[r].완료);
+    const 다 = 빈.length === 0;
+    return `<div class="안건"><div class="안건제목">${글안전(a.제목)}</div>${a.요약 ? `<div class="작게">${글안전(a.요약)}</div>` : ''}
+      <ul class="태그목록">${[1, 2, 3, 4, 5].map(r => `<li><span>${r}번 ${글안전(역할이름(r))}</span>${a.태그[r] && a.태그[r].완료
+        ? `<span>${글안전(태그값글(r, a.태그[r]))} · ${시각(a.태그[r].때)}${a.태그[r].대리 ? ' · 대리' : ''}</span>` : '<span class="빈">비어 있음</span>'}</li>`).join('')}</ul>
+      <div class="작게">${a.모인수} / 5${다 ? '' : ` · 빈 역할 ${빈.join(', ')}번`}</div>
+      <div class="줄"><button class="주" data-do="확정" data-a="${글안전(a.id)}"${다 ? '' : ' disabled'}>${a.종류 === '점등' ? '구역 점등 확정' : '최종 승인'}</button>
+      ${a.종류 === '받은제안' ? `<button class="위험" data-do="반려" data-a="${글안전(a.id)}">반려</button>` : ''}</div></div>`;
+  }).join('') : '<p class="작게">안건이 없습니다</p>'}</div>`;
+}
+function 태그칸() {
+  const 내 = [1, 2, 3, 4, 5].filter(가짐);
+  if (!내.length) return '';
+  const 카드 = r => (v.역할카드 || []).find(c => c.번호 === r) || {};
+  return `<div class="칸"><h2>근거 태그</h2>${v.안건.map(a => `<div class="안건"><div class="안건제목">${글안전(a.제목)}</div>
+    ${a.요약 ? `<div class="작게">${글안전(a.요약)}</div>` : ''}${내.map(r => 태그줄(a, r, 카드(r))).join('')}</div>`).join('')}</div>`;
+}
+function 태그줄(a, r, 카드) {
+  const t = a.태그[r];
+  const 단추 = (값, 글, 눌림, 시설) => `<button class="${눌림 ? '눌림' : ''}" data-do="태그" data-a="${글안전(a.id)}" data-role="${r}" data-v='${글안전(JSON.stringify(값))}'${시설 ? ` data-fac="${글안전(시설)}"` : ''}>${글안전(글)}</button>`;
+  let 단추들 = '';
+  let 덧 = '';
+  if (r === 1) 단추들 = 단추(true, '확인', !!t);
+  else if (r === 4) { 단추들 = 단추(true, '확인', !!t); 덧 = ` · 예상 <b class="${a.예상부하 > a.한계 ? '넘음' : '좋음'}">${a.예상부하}</b> / ${a.한계}`; }
+  else if (r === 2 || r === 3) {
+    const z = v.내구역.find(x => x.id === a.구역);
+    const 맡은 = z ? z.시설.filter(x => x.역할 === r) : [];
+    if (맡은.length === 0) 단추들 = 단추(true, '확인', !!t);
+    else if (맡은.length === 1) {
+      덧 = ` · ${글안전(맡은[0].이름)}`;
+      단추들 = 단추(1, '방법 1', t && t.값 === 1) + 단추(2, '방법 2', t && t.값 === 2);
+    } else {
+      // 2팀 · 한 역할이 한 구역의 시설 둘을 맡음(v1_2 38행) · 시설마다 방법을 고름
+      const 고른 = t && t.값 && typeof t.값 === 'object' ? t.값 : {};
+      단추들 = 맡은.map(f => `<div style="width:100%"><span class="작게">${글안전(f.이름)}</span><div class="줄">${단추(1, '방법 1', 고른[f.id] === 1, f.id)}${단추(2, '방법 2', 고른[f.id] === 2, f.id)}</div></div>`).join('');
+    }
+  } else if (r === 5) 단추들 = a.제안 ? 단추(a.제안.간선, `수락 · 간선 ${a.제안.간선}`, !!t) : 단추(true, '확인', !!t);
+  return `<div style="margin-top:8px"><div class="작게">${r}번 ${글안전(카드.태그 || 역할이름(r))}${덧}</div><div class="줄">${단추들}</div>
+    ${t && t.완료 ? `<div class="작게 좋음">${글안전(카드.태그문장 || '')} · ${시각(t.때)}</div>` : ''}</div>`;
+}
+function 끝() {
+  return `${v.완결 ? `<div class="띠 노">${글안전(v.글.알림.도시완결)}</div>` : ''}
+    <div class="칸"><p>${글안전(v.글.확인질문안내)}</p>
+    <input id="질문" maxlength="200" autocomplete="off">
+    <button class="주 큰단추" data-do="질문보내기">보내기</button>
+    ${v.내확인질문 ? `<p class="작게">보낸 글 · ${글안전(v.내확인질문)}</p>` : ''}</div>`;
+}
+
+// 남은 시간 막대 · 1초마다
+function 시간그리기() {
+  const 막대 = document.getElementById('시간막대'), 글 = document.getElementById('시간글');
+  if (!막대 || !v) return;
+  const t = v.타이머 || {};
+  let 남은 = null;
+  if (t.멈춘남은초 != null) 남은 = t.멈춘남은초;
+  else if (t.끝ms) 남은 = Math.max(0, Math.round((t.끝ms - (Date.now() + 시계차)) / 1000));
+  if (남은 == null || !t.총초) { 막대.style.width = '0'; 글.textContent = ''; return; }
+  막대.style.width = Math.min(100, (남은 / t.총초) * 100) + '%';
+  글.textContent = `남은 시간 ${Math.floor(남은 / 60)}분 ${String(남은 % 60).padStart(2, '0')}초${t.멈춘남은초 != null ? ' · 멈춤' : ''}`;
+}
+setInterval(시간그리기, 1000);
+
+// ---------- 누름 · 고름 ----------
+쪽.addEventListener('change', e => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.f || !v) return;
+  const 칸 = { 보낸구역: '보낸구역', 받는구역: '받는구역', 유형: '유형', 작보냄: '보냄자원', 작받음: '받음자원', 수: '수' }[el.dataset.f];
+  if (칸) { 작성[칸] = el.value; 그리기(); }
+});
+쪽.addEventListener('input', e => { if (e.target.id === '질문') 질문글 = e.target.value; });
+쪽.addEventListener('click', async e => {
+  const b = e.target.closest('[data-do]');
+  if (!b || b.disabled || !v) return;
+  const d = b.dataset;
+  b.disabled = true;   // 같은 단추 두 번 누름 막기(서버도 막음)
+  try {
+    switch (d.do) {
+      case '시험송전': await 보내기({ 종류: '시험송전' }); break;
+      case '투입': await 보내기({ 종류: '투입', 구역: d.z, 시설: d.f, 자원: d.r, 수: Number(d.n) }); break;
+      case '제안보내기': {
+        const 보낸 = v.내구역.find(z => z.id === 작성.보낸구역);
+        const n = 보낸 && 보낸.이웃.find(x => x.구역 === 작성.받는구역 && x.열림);
+        if (!n) { 알림('받는 구역을 골라 주십시오'); break; }
+        const 행동 = { 종류: '제안', 보낸구역: 작성.보낸구역, 받는구역: 작성.받는구역, 간선: n.간선, 유형: 작성.유형,
+          보냄: { 자원: 작성.보냄자원, 수: 작성.유형 === '송전' ? Number(작성.수) : 1 }, 받음: 작성.유형 === '교환' ? { 자원: 작성.받음자원, 수: 1 } : null };
+        await 보내기(행동); break;
+      }
+      case '제안취소': await 보내기({ 종류: '제안취소', 제안id: d.id }); break;
+      case '태그': await 보내기(Object.assign({ 종류: '태그', 안건: d.a, 역할: Number(d.role), 값: JSON.parse(d.v) }, d.fac ? { 시설: d.fac } : {})); break;
+      case '확정': await 보내기({ 종류: '확정', 안건: d.a }); break;
+      case '반려': if (confirm('이 제안을 반려할까요?')) await 보내기({ 종류: '반려', 안건: d.a }); break;
+      case '질문보내기': {
+        const 글 = (document.getElementById('질문').value || '').trim();
+        if (!글) { 알림('한 줄을 넣어 주십시오'); break; }
+        const r = await 보내기({ 종류: '확인질문', 글 });
+        if (r && r.ok) 질문글 = '';
+        break;
+      }
+    }
+  } finally { if (document.body.contains(b)) b.disabled = false; }
+});
+
+if (나 && 나.id) 붙기(); else 입장화면();
+</script>
+</body>
+</html>
