@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 꺼진 도시 · 강사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0d1424; color: #eef2fb; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 15px; line-height: 1.45; }
+  body { overflow-wrap: anywhere; }
+  .틀 { display: flex; min-height: 100%; }
+  .본 { flex: 1; min-width: 0; padding: 14px; overflow: auto; }
+  .곁 { width: 360px; flex: none; background: #0a1020; border-left: 1px solid #26345a; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+  h1 { font-size: 20px; margin: 0; color: #ffd34d; }
+  h2 { font-size: 16px; margin: 14px 0 8px; color: #ffd34d; }
+  button { font: inherit; font-weight: 700; padding: 8px 10px; border: 0; border-radius: 9px; background: #2b3a60; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  button.주 { background: #ffd34d; color: #1a1a1a; }
+  button.위험 { background: #b83232; }
+  button.작 { padding: 4px 8px; font-size: 13px; }
+  select, input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #3a4a70; background: #16203a; color: #fff; }
+  .단추들 { display: flex; flex-wrap: wrap; gap: 6px; }
+  .단추들 button { flex: 1 1 auto; }
+  .상자 { background: #141d33; border: 1px solid #26345a; border-radius: 12px; padding: 10px; }
+  .방코드 { font-size: 40px; font-weight: 800; letter-spacing: 6px; color: #ffd34d; text-align: center; }
+  .qr { background: #fff; border-radius: 10px; padding: 8px; text-align: center; color: #111; }
+  .qr p { margin: 4px 0 0; font-size: 12px; word-break: break-all; }
+  .qr a { color: #111; }
+  .작게 { font-size: 13px; color: #9fb0d6; }
+  .지도 { width: 100%; max-width: 900px; aspect-ratio: 1000 / 720; margin: 0 auto; }
+  .팀들 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .팀 { background: #141d33; border: 2px solid #26345a; border-radius: 12px; padding: 10px; min-width: 0; }
+  .팀.정체 { border-color: #ff4d4d; animation: 점멸 1s infinite; }
+  @keyframes 점멸 { 50% { border-color: #5a1a1a; } }
+  .팀머리 { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+  .팀머리 b { color: #ffd34d; font-size: 17px; }
+  .빨 { color: #ff8a8a; }
+  .초 { color: #6fe08a; }
+  .노 { color: #ffd34d; }
+  .사람 { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; padding: 2px 0; }
+  .점 { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #555; margin-right: 4px; }
+  .점.켬 { background: #6fe08a; }
+  .안건 { border-top: 1px dashed #2c3a60; margin-top: 6px; padding-top: 6px; font-size: 13px; }
+  .대리 { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+  .구역줄 { font-size: 13px; border-top: 1px dashed #2c3a60; margin-top: 6px; padding-top: 6px; }
+  .보정 button { padding: 2px 7px; font-size: 12px; }
+  .자원점 { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; }
+  .빈칸 { border: 2px dashed #3a4a70; border-radius: 10px; padding: 18px; text-align: center; color: #6f7fa6; }
+  ol.기록, ul.기록 { margin: 0; padding-left: 20px; font-size: 13px; max-height: 260px; overflow: auto; }
+  details { background: #141d33; border: 1px solid #26345a; border-radius: 12px; padding: 8px 10px; }
+  summary { font-weight: 700; cursor: pointer; }
+  .팀수 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .팀수 button small { display: block; font-size: 11px; font-weight: 400; color: #ffb3b3; }
+  .시간 { height: 8px; background: #1e2a48; border-radius: 4px; overflow: hidden; }
+  .시간 i { display: block; height: 100%; background: #ffd34d; width: 0; }
+  .한 { font-size: 18px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="틀">
+  <div class="본" id="본"></div>
+  <div class="곁" id="곁"></div>
+</div>
+<script src="base.js"></script>
+<script src="map.js"></script>
+<script src="qr.js"></script>
+<script>
+// 불 꺼진 도시 · 강사 화면 · 2026-12-07 SOL · 계약서 개발/명세_v1.md 8절
+const 열쇠 = new URLSearchParams(location.search).get('k') || '';
+if (!열쇠) location.replace('team.html');
+const 바탕 = 서버바탕();
+const 깃허브 = /\.github\.io$/.test(location.hostname);
+// 학습자 주소 · 깃허브 페이지에서 열면 같은 폴더의 team.html, 아니면 서버의 /team (127.0.0.1 이면 휴대폰이 닿지 않으니 공개 뒤에 쓰기)
+const 학습자주소 = 깃허브 ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'team.html' : location.origin + 바탕 + '/team';
+const 화면주소 = 깃허브 ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'screen.html' : location.origin + 바탕 + '/screen';
+const 본 = document.getElementById('본'), 곁 = document.getElementById('곁');
+let v = null, 시계차 = 0, 시나리오 = null;
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+let 타이머분 = 8;
+
+async function 강사(길, 몸) {
+  const r = await api(`host/${길}?k=${encodeURIComponent(열쇠)}`, 몸 || {});
+  if (r.오류) alert(r.오류);
+  return r;
+}
+const 행동 = 몸 => 강사('act', { 행동: 몸 });
+function 자원점(id) { const r = (v && v.자원 || []).find(x => x.id === id); return `<i class="자원점" style="background:${r ? r.색 : '#888'}"></i>`; }
+function 자원글(o) { return Object.keys(o || {}).map(k => `${자원점(k)}${글안전(k)} ${o[k]}`).join(' '); }
+function 시각(ms) { return ms ? new Date(ms).toTimeString().slice(0, 8) : ''; }
+function 이름(id) { const z = v && v.구역목록.find(x => x.id === id); return z ? z.이름 : id; }
+function 역할이름(r) { return r === '지원' ? '지원' : `${r}번 ${(v.역할이름 || {})[r] || ''}`; }
+
+// ---------- 방이 없을 때 ----------
+async function 방만들기화면() {
+  시나리오 = await api('scenarios');
+  본.innerHTML = `<h1>불 꺼진 도시</h1><p class="작게">팀 수를 고르면 새 방을 엽니다.</p>`;
+  곁.innerHTML = `<h1>방 만들기</h1><div class="팀수">${(시나리오.팀수 || []).map(n => `<button data-n="${n}" class="${시나리오.있음[n] ? '주' : ''}">${n}팀${시나리오.있음[n] ? '' : `<small>${글안전(시나리오.기다림글)}</small>`}</button>`).join('')}</div>
+    <div class="작게" id="방알림"></div>`;
+  곁.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => {
+    const n = Number(b.dataset.n);
+    if (!시나리오.있음[n]) { document.getElementById('방알림').textContent = `${n}팀 · ${시나리오.기다림글}`; return; }
+    if (!confirm(`${n}팀 방을 새로 엽니다. 열려 있던 방은 지워집니다. 열까요?`)) return;
+    await 강사('room', { 팀수: n });
+  });
+}
+
+// ---------- 그리기 ----------
+function 곁그리기() {
+  곁.innerHTML = `<h1>불 꺼진 도시</h1>
+    <div class="상자"><div class="작게">방 코드</div><div class="방코드">${글안전(v.방코드)}</div>
+      <div class="작게">${v.팀수}팀 · ${글안전(단계이름[v.단계] || v.단계)} · <span class="한 ${v.강풍됨 ? '빨' : ''}">한계 ${v.한계}</span></div></div>
+    <div class="qr"><div id="큐알"></div><p><a href="${글안전(학습자주소 + '?r=' + v.방코드)}" target="_blank">${글안전(학습자주소 + '?r=' + v.방코드)}</a></p></div>
+    <button onclick="window.open('${글안전(화면주소)}','city_screen')">프로젝터 화면 열기</button>
+    <div class="상자"><div class="작게">단계</div><div class="단추들">
+      <button data-a="체험">시험 송전 체험</button>
+      <button data-a="본시작" class="주">본 게임 시작(초기화)</button>
+      <button data-a="강풍" class="위험"${v.단계 === '1차' && !v.강풍됨 ? '' : ' disabled'}>강풍 경보 발동</button>
+      <button data-a="야경">결과 공유(야경)</button>
+      <button data-a="복기">복기</button></div>
+      <div class="단추들" style="margin-top:6px">${[1, 2, 3].map(n => `<button data-a="복기단계" data-n="${n}" class="${v.복기단계 === n ? '주' : ''}">복기 ${n}단계</button>`).join('')}</div></div>
+    <div class="상자"><div class="작게">타이머</div><div class="단추들"><input id="분" type="number" min="1" max="120" value="${타이머분}" style="width:70px"> 분
+      <button data-a="타이머">시작</button><button data-a="타이머멈춤">멈춤</button><button data-a="타이머이어">이어</button></div>
+      <div class="시간" style="margin-top:6px"><i id="시간막대"></i></div><div class="작게" id="시간글"></div></div>
+    <div class="단추들"><button data-a="모의채우기">모의 참가자 채우기</button><button data-a="닫기" class="위험">방 닫기</button></div>
+    <div class="상자"><h2 style="margin-top:0">${글안전((v.포스트잇 && v.포스트잇.제목) || '포스트잇 준비표')}</h2>${포스트잇()}</div>
+    <details><summary>강사 도움</summary>
+      <p><b>강풍 발동 멘트</b><br>${글안전(v.글.강사 && v.글.강사.강풍멘트)}</p>
+      <p><b>막힐 때 힌트</b></p><ul class="기록">${((v.글.강사 && v.글.강사.힌트) || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
+      <p><b>진행 중 개입</b></p><ul class="기록">${((v.글.강사 && v.글.강사.개입) || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
+      <p><b>단선 판정</b><br>${글안전(v.글.반전 && v.글.반전.단선기준)}</p></details>`;
+  const q = qrcode(0, 'M'); q.addData(학습자주소 + '?r=' + v.방코드); q.make();
+  document.getElementById('큐알').innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: false });
+  시간그리기();
+}
+function 포스트잇() {
+  const 줄 = (v.포스트잇 && v.포스트잇.줄) || [];
+  if (!줄.length) return '<div class="빈칸">(빈 칸)</div>';
+  return `<ul class="기록" style="max-height:none">${줄.map(x => typeof x === 'string' ? `<li>${글안전(x)}</li>` : `<li><b>${글안전(x.자리 || '')}</b> · ${글안전(x.글 || '')}</li>`).join('')}</ul>`;
+}
+function 본그리기() {
+  const 펼침 = [...본.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k);
+  const 사람 = v.참가자 || [];
+  const 구역 = v.구역상세 || [];
+  본.innerHTML = `<div class="지도" id="지도"></div>
+    <h2>팀 현황 · 입장 ${사람.length}명 · 접속 ${사람.filter(p => p.접속).length}명 · 차단기 ${(v.차단기수['1차'] || 0) + (v.차단기수['2차'] || 0)}회${v.완결 ? ' · <span class="노">도시 복구 완결</span>' : ''}</h2>
+    <div class="팀들">${v.팀.map(t => {
+      const 팀사람 = 사람.filter(p => p.팀 === t.팀);
+      const 팀구역 = 구역.filter(z => z.팀 === t.팀);
+      return `<div class="팀${t.정체 ? ' 정체' : ''}"><div class="팀머리"><b>${t.팀}팀</b><span>${글안전(t.구역들.map(이름).join(' · '))}</span>
+        <span>${팀사람.filter(p => p.접속).length} / ${팀사람.length}명</span></div>${t.정체 ? '<div class="빨">3분 정체</div>' : ''}
+        ${팀사람.map(p => `<div class="사람"><span><i class="점${p.접속 ? ' 켬' : ''}"></i>${글안전(p.이름)}${p.모의 ? ' (모의)' : ''} · ${글안전(p.역할들.length ? p.역할들.map(역할이름).join(' + ') : 역할이름(p.역할))}</span>
+          <button class="작 위험" data-a="빼기" data-id="${글안전(p.id)}" data-name="${글안전(p.이름)}">빼기</button></div>`).join('')}
+        ${팀구역.map(z => `<div class="구역줄"><b>${글안전(z.이름)}</b> · 부하 <span class="${z.부하 > z.한계 ? '빨' : ''}">${z.부하}</span> / ${z.한계}${z.경고 ? ' · <span class="빨">경고</span>' : ''} · 점등 ${z.시설.filter(f => f.점등).length} / ${z.시설.length}
+          <div class="보정">보유 ${v.자원.map(r => `${자원점(r.id)}${글안전(r.id)} ${z.보유[r.id] || 0} <button data-a="보정" data-z="${글안전(z.id)}" data-r="${글안전(r.id)}" data-n="-1">−</button><button data-a="보정" data-z="${글안전(z.id)}" data-r="${글안전(r.id)}" data-n="1">+</button>`).join(' ')}</div>
+          ${z.시설.map(f => `<div class="작게">${글안전(f.이름)} · 투입 ${자원글(f.투입)}${f.점등 ? ` · <span class="노">점등 방법 ${f.확정방법}</span>` : ''}</div>`).join('')}</div>`).join('')}
+        ${t.안건.map(a => 안건줄(t.팀, a)).join('')}</div>`;
+    }).join('')}</div>
+    <details data-k="사건"><summary>사건 기록</summary><ol class="기록" reversed>${(v.사건 || []).slice().reverse().map(e => `<li>${시각(e.때)} · ${글안전(e.종류)}${e.구역 ? ' · ' + 글안전(이름(e.구역)) : ''}${e.간선 ? ' · 간선 ' + 글안전(e.간선) : ''} · ${글안전(e.글)}</li>`).join('')}</ol></details>
+    <details data-k="거래"><summary>거래 기록 ${v.제안.length}건</summary><ol class="기록">${v.제안.map(x => `<li>${x.번호}번 · ${시각(x.결과때 || x.만든때)} · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))} · ${x.유형 === '송전' ? '송전' : '1대1 교환'} · 보냄 ${글안전(x.보냄.자원)} ${x.보냄.수}${x.받음 ? ` · 받음 ${글안전(x.받음.자원)} ${x.받음.수}` : ''} · 간선 ${글안전(x.간선)} · <b>${글안전(x.상태)}</b>${x.사유 ? ' · ' + 글안전(x.사유) : ''}</li>`).join('')}</ol></details>
+    <details data-k="복기"><summary>복기 미리보기</summary>${복기()}</details>`;
+  펼침.forEach(k => { const d = 본.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
+  도시지도(document.getElementById('지도'), v, { 크기: '작게', 라벨: true });
+}
+function 안건줄(팀, a) {
+  const 빈 = [1, 2, 3, 4, 5].filter(r => !a.태그[r] || !a.태그[r].완료);
+  const 구역 = (v.구역상세 || []).find(z => z.id === a.구역);
+  const 선택 = 빈.map(r => {
+    if (r === 2 || r === 3) {
+      const 맡은 = 구역 ? 구역.시설.filter(f => f.역할 === r) : [];
+      if (맡은.length === 0) return `<option value='${JSON.stringify({ r, 값: true })}'>${r}번 확인</option>`;
+      if (맡은.length === 1) return [1, 2].map(m => `<option value='${JSON.stringify({ r, 값: m })}'>${r}번 방법 ${m}</option>`).join('');
+      // 2팀 · 시설마다 방법
+      return 맡은.map(f => [1, 2].map(m => `<option value='${글안전(JSON.stringify({ r, 값: m, 시설: f.id }))}'>${r}번 ${글안전(f.이름)} 방법 ${m}</option>`).join('')).join('');
+    }
+    if (r === 5 && a.제안) return `<option value='${글안전(JSON.stringify({ r, 값: a.제안.간선 }))}'>5번 간선 ${글안전(a.제안.간선)}</option>`;
+    return `<option value='${JSON.stringify({ r, 값: true })}'>${r}번 확인</option>`;
+  }).join('');
+  return `<div class="안건"><b>${글안전(a.제목)}</b> ${a.요약 ? `<span class="작게">${글안전(a.요약)}</span>` : ''} · <span class="${a.모인수 === 5 ? '초' : ''}">${a.모인수} / 5</span>${빈.length ? ` · <span class="빨">빈 역할 ${빈.join(', ')}번</span>` : ''}
+    <div class="대리">${빈.length ? `<select data-sel="${글안전(a.id)}">${선택}</select><button class="작" data-a="대리태그" data-team="${팀}" data-ag="${글안전(a.id)}">대리 태그</button>` : ''}
+    <button class="작 주" data-a="대리확정" data-team="${팀}" data-ag="${글안전(a.id)}"${빈.length ? ' disabled' : ''}>대리 확정</button></div></div>`;
+}
+function 복기() {
+  const b = v.복기 || {};
+  const g = v.글.복기 || {};
+  return `<p><b>1단계 · ${글안전(g['1단계제목'])}</b><br>${글안전(b.질문1)} <span class="작게">(차단기 ${b.차단기합 || 0}회)</span></p>
+    <p><b>2단계 · ${글안전(g['2단계제목'])}</b></p><ul class="기록">${(g['2단계'] || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
+    <p><b>3단계 · ${글안전(g['3단계제목'])}</b></p><ul class="기록">${(g['3단계'] || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
+    <p><b>확인 질문 ${(b.확인질문 || []).length}건</b></p><ul class="기록">${(b.확인질문 || []).map(x => `<li>${x.팀}팀 ${글안전(x.이름)} · ${글안전(x.글)}</li>`).join('')}</ul>`;
+}
+function 시간그리기() {
+  const 막대 = document.getElementById('시간막대'), 글 = document.getElementById('시간글');
+  if (!막대 || !v) return;
+  const t = v.타이머 || {};
+  let 남은 = null;
+  if (t.멈춘남은초 != null) 남은 = t.멈춘남은초;
+  else if (t.끝ms) 남은 = Math.max(0, Math.round((t.끝ms - (Date.now() + 시계차)) / 1000));
+  if (남은 == null || !t.총초) { 막대.style.width = '0'; 글.textContent = ''; return; }
+  막대.style.width = Math.min(100, (남은 / t.총초) * 100) + '%';
+  글.textContent = `남은 시간 ${Math.floor(남은 / 60)}분 ${String(남은 % 60).padStart(2, '0')}초${t.멈춘남은초 != null ? ' · 멈춤' : ''}`;
+}
+setInterval(시간그리기, 1000);
+
+// ---------- 누름 ----------
+document.body.addEventListener('input', e => { if (e.target.id === '분') 타이머분 = Number(e.target.value) || 타이머분; });
+document.body.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled || !v) return;
+  const d = b.dataset;
+  switch (d.a) {
+    case '체험': return 행동({ 종류: '단계', 단계: '체험' });
+    case '본시작':
+      if (v.단계 !== '대기' && v.단계 !== '체험' && !confirm('지금까지의 자원 · 거래 · 점등 기록을 모두 처음으로 되돌립니다. 시작할까요?')) return;
+      return 행동({ 종류: '본시작' });
+    case '강풍': if (confirm('강풍 경보를 발동할까요? 한 번만 할 수 있습니다.')) return 행동({ 종류: '강풍' }); return;
+    case '야경': return 행동({ 종류: '단계', 단계: '야경' });
+    case '복기': return 행동({ 종류: '단계', 단계: '복기' });
+    case '복기단계': return 행동({ 종류: '복기단계', 번호: Number(d.n) });
+    case '타이머': return 행동({ 종류: '타이머', 초: Math.round(타이머분 * 60) });
+    case '타이머멈춤': return 행동({ 종류: '타이머멈춤' });
+    case '타이머이어': return 행동({ 종류: '타이머이어' });
+    case '모의채우기': return 행동({ 종류: '모의채우기', 팀당: 6 });
+    case '닫기': if (confirm('방을 닫으면 모든 참가자와 기록이 지워집니다. 닫을까요?')) return 강사('close'); return;
+    case '빼기': if (confirm(`${d.name} 님을 뺄까요?`)) return 행동({ 종류: '빼기', id: d.id }); return;
+    case '보정': return 행동({ 종류: '보정', 구역: d.z, 자원: d.r, 수: Number(d.n) });
+    case '대리태그': {
+      const sel = 본.querySelector(`select[data-sel="${CSS.escape(d.ag)}"]`);
+      if (!sel) return;
+      const { r, 값, 시설 } = JSON.parse(sel.value);
+      return 행동(Object.assign({ 종류: '대리태그', 팀: Number(d.team), 안건: d.ag, 역할: r, 값 }, 시설 ? { 시설 } : {}));
+    }
+    case '대리확정': {
+      const r = await 행동({ 종류: '대리확정', 팀: Number(d.team), 안건: d.ag });
+      if (r && r.결과 === '차단기취소') alert(v.글.알림.차단기);
+      return;
+    }
+  }
+});
+
+// ---------- 실시간 ----------
+function 듣기() {
+  const es = new EventSource(`${바탕}/api/events?k=${encodeURIComponent(열쇠)}`);
+  es.onmessage = e => {
+    const 받은 = JSON.parse(e.data);
+    if (받은.없음) { v = null; return 방만들기화면(); }
+    // 고르던 대리 태그 칸 값 지키기
+    const 고른 = {};
+    본.querySelectorAll('select[data-sel]').forEach(s => { 고른[s.dataset.sel] = s.value; });
+    const 초점 = document.activeElement && document.activeElement.id === '분';
+    v = 받은; 시계차 = v.서버시각 - Date.now();
+    if (!초점) 곁그리기();
+    본그리기();
+    본.querySelectorAll('select[data-sel]').forEach(s => { if (고른[s.dataset.sel]) s.value = 고른[s.dataset.sel]; });
+  };
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) setTimeout(듣기, 3000); };
+}
+if (열쇠) 듣기();
+</script>
+</body>
+</html>

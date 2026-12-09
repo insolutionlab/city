@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 꺼진 도시 · 프로젝터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+<style>
+  /* 프로젝터 1920x1080 · 뒤쪽 좌석에서도 읽히게 큰 글자 · 부하 숫자와 시설 방법 조건은 보이지 않음(명세 9절) */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #070b16; color: #eef2fb; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; overflow: hidden; }
+  .틀 { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; padding: 1.6vh 2vw; gap: 1.2vh; }
+  .위 { display: flex; align-items: baseline; gap: 2vw; }
+  .위 h1 { margin: 0; font-size: 4.2vh; color: #ffd34d; }
+  .위 .단계 { font-size: 3.2vh; color: #cfd8ee; }
+  .위 .한계 { margin-left: auto; font-size: 4.4vh; font-weight: 800; }
+  .위 .한계.낮춤 { color: #ff4d4d; }
+  .위 .방 { font-size: 2.6vh; color: #9fb0d6; }
+  .시간 { position: relative; height: 3.2vh; background: #16203a; border-radius: 1.6vh; overflow: hidden; }
+  .시간 i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd34d, #ffb020); width: 0; transition: width .9s linear; }
+  .시간 span { position: absolute; right: 1.2vw; top: 0; line-height: 3.2vh; font-size: 2.4vh; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000; }
+  .가운데 { display: grid; grid-template-columns: 1fr 26vw; gap: 1.6vw; min-height: 0; }
+  .가운데.복기 { grid-template-columns: 34vw 1fr; }
+  .지도 { min-height: 0; height: 100%; }
+  .띠들 { display: flex; flex-direction: column; gap: 1vh; min-height: 0; overflow: hidden; }
+  .띠 { background: #141d33; border: 2px solid #26345a; border-radius: 1.4vh; padding: 1.2vh 1vw; font-size: 2.2vh; line-height: 1.4; }
+  .띠.붉 { border-color: #ff4d4d; background: #3a1010; }
+  .띠.노 { border-color: #ffd34d; background: #3b3212; }
+  .띠.깜빡 { animation: 점멸 .45s infinite; }
+  @keyframes 점멸 { 50% { opacity: .35; } }
+  .띠 b { display: block; font-size: 2.4vh; margin-bottom: .4vh; }
+  .큰띠 { position: fixed; left: 6vw; right: 6vw; top: 22vh; padding: 4vh 3vw; border-radius: 3vh; font-size: 3.6vh; line-height: 1.5; z-index: 5; box-shadow: 0 0 6vh #000; }
+  .큰띠.붉 { background: #3a1010; border: 4px solid #ff4d4d; }
+  .큰띠.노 { background: #2e270c; border: 4px solid #ffd34d; color: #fff1b8; }
+  .큰띠 h2 { margin: 0 0 1.6vh; font-size: 5vh; color: #ff6b6b; }
+  .브리핑 h2 { margin: 0 0 1vh; font-size: 3vh; color: #ffd34d; }
+  .브리핑 p { font-size: 2.3vh; line-height: 1.55; margin: 0; }
+  .복기칸 { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1.2vh; }
+  .복기칸 h2 { margin: 0; font-size: 3vh; color: #ffd34d; }
+  .질문 { font-size: 3.2vh; line-height: 1.45; background: #141d33; border-left: 1vh solid #ffd34d; padding: 1.4vh 1.4vw; border-radius: 1vh; }
+  .목록 { font-size: 2vh; line-height: 1.5; margin: 0; padding-left: 2.4vw; overflow: hidden; }
+  .작 { font-size: 2vh; color: #9fb0d6; }
+  .두단 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vw; min-height: 0; }
+</style>
+</head>
+<body>
+<div class="틀" id="틀">
+  <div class="위"><h1>불 꺼진 도시</h1><span class="단계" id="단계"></span><span class="방" id="방"></span><span class="한계" id="한계"></span></div>
+  <div class="시간"><i id="시간막대"></i><span id="시간글"></span></div>
+  <div class="가운데" id="가운데"><div class="지도" id="지도"></div><div class="띠들" id="띠들"></div></div>
+</div>
+<div id="큰띠"></div>
+<script src="base.js"></script>
+<script src="map.js"></script>
+<script>
+// 불 꺼진 도시 · 프로젝터 화면 · 2026-12-07 SOL · 계약서 개발/명세_v1.md 9절
+const 바탕 = 서버바탕();
+let v = null, 시계차 = 0, 받은때 = 0;
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+function 이름(id) { const z = v && v.구역목록.find(x => x.id === id); return z ? z.이름 : id; }
+function 시각(ms) { return ms ? new Date(ms).toTimeString().slice(0, 5) : ''; }
+function 서버지금() { return Date.now() + 시계차; }
+
+function 그리기() {
+  if (!v) return;
+  if (v.없음) {
+    document.getElementById('단계').textContent = '';
+    document.getElementById('한계').textContent = '';
+    document.getElementById('방').textContent = '';
+    document.getElementById('가운데').className = '가운데';
+    document.getElementById('지도').innerHTML = '';
+    document.getElementById('띠들').innerHTML = '';
+    document.getElementById('큰띠').innerHTML = '';
+    return;
+  }
+  document.getElementById('단계').textContent = 단계이름[v.단계] || v.단계;
+  document.getElementById('방').textContent = v.단계 === '대기' || v.단계 === '체험' ? `방 코드 ${v.방코드}` : '';
+  const 한 = document.getElementById('한계');
+  한.textContent = `한계 ${v.한계}`;
+  한.className = '한계' + (v.강풍됨 ? ' 낮춤' : '');
+  const 복기 = v.단계 === '복기';
+  const 가운데 = document.getElementById('가운데');
+  가운데.className = '가운데' + (복기 ? ' 복기' : '');
+  const 라벨 = v.단계 === '야경' || v.단계 === '복기';
+  if (복기) {
+    가운데.innerHTML = `<div class="지도" id="지도"></div><div class="복기칸" id="복기칸"></div>`;
+    도시지도(document.getElementById('지도'), v, { 크기: '작게', 라벨 });
+    document.getElementById('복기칸').innerHTML = 복기그리기();
+  } else {
+    if (!document.getElementById('띠들')) 가운데.innerHTML = `<div class="지도" id="지도"></div><div class="띠들" id="띠들"></div>`;
+    도시지도(document.getElementById('지도'), v, { 크기: '크게', 라벨 });
+    document.getElementById('띠들').innerHTML = 띠그리기();
+  }
+  큰띠그리기();
+}
+function 띠그리기() {
+  let s = '';
+  if (v.단계 === '대기' || v.단계 === '체험') {
+    s += `<div class="띠 브리핑"><h2>${글안전(v.글.브리핑.제목)}</h2><p>${글안전(v.글.브리핑.본문)}</p></div>`;
+  }
+  const 종류 = ['차단기', '강풍', '점등', '완결', '시험송전'];
+  const 목록 = (v.사건 || []).filter(e => 종류.includes(e.종류)).slice(-5).reverse();
+  s += 목록.map(e => {
+    const 최근 = 서버지금() - e.때 < 4000;
+    const 붉 = e.종류 === '차단기' || e.종류 === '강풍' || e.종류 === '시험송전';
+    const 머리 = e.종류 === '강풍' ? v.글.반전.제목 : [e.구역 ? 이름(e.구역) : '', e.간선 ? `간선 ${e.간선}` : ''].filter(Boolean).join(' · ');
+    return `<div class="띠 ${붉 ? '붉' : '노'}${최근 && 붉 ? ' 깜빡' : ''}"><b>${글안전(머리)} <span class="작">${시각(e.때)}</span></b>${글안전(e.글)}</div>`;
+  }).join('');
+  return s;
+}
+function 큰띠그리기() {
+  const 자리 = document.getElementById('큰띠');
+  // 강풍 큰 띠는 사건이 난 때부터 10초만(프로젝터를 나중에 새로 열어도 지난 강풍 띠가 화면을 가리지 않게)
+  const 강풍 = (v.사건 || []).filter(e => e.종류 === '강풍').slice(-1)[0];
+  const 지남 = 강풍 ? 서버지금() - 강풍.때 : Infinity;
+  if (강풍 && 지남 < 10000 && (v.단계 === '1차' || v.단계 === '2차')) {
+    자리.innerHTML = `<div class="큰띠 붉"><h2>${글안전(v.글.반전.제목)}</h2>${글안전(v.글.반전.공지)}</div>`;
+    clearTimeout(큰띠그리기._t); 큰띠그리기._t = setTimeout(큰띠그리기, 10000 - 지남 + 50);
+    return;
+  }
+  // 완결이면 결과 공유 전까지 큰 띠(복기 화면에서는 가리지 않음)
+  if (v.완결 && v.단계 !== '복기') { 자리.innerHTML = `<div class="큰띠 노" style="top:auto;bottom:4vh">${글안전(v.글.알림.도시완결)}</div>`; return; }
+  자리.innerHTML = '';
+}
+function 복기그리기() {
+  const b = v.복기 || {}, g = v.글.복기 || {};
+  const 끝12 = a => (a || []).slice(-12);
+  const 상태 = { 대기: '대기', 성사: '성사', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' };
+  if (v.복기단계 === 2) {
+    return `<h2>2단계 · ${글안전(g['2단계제목'])}</h2>${(g['2단계'] || []).map(q => `<div class="질문">${글안전(q)}</div>`).join('')}
+      <div class="두단"><div><div class="작">근거 태그 입력 시각</div><ol class="목록">${끝12(b.태그).map(t => `<li>${시각(t.때)} · ${t.팀}팀 · ${t.역할}번 · ${글안전(t.안건.startsWith('점등:') ? 이름(t.안건.slice(3)) + ' 점등' : '거래 ' + t.안건.slice(4))}${t.대리 ? ' · 대리' : ''}</li>`).join('')}</ol></div>
+      <div><div class="작">가동 방법 전환</div><ol class="목록">${끝12(b.방법전환).map(x => `<li>${시각(x.때)} · ${글안전(x.시설)} · 방법 ${x.전} → 방법 ${x.후}</li>`).join('') || '<li>없음</li>'}</ol></div></div>`;
+  }
+  if (v.복기단계 === 3) {
+    return `<h2>3단계 · ${글안전(g['3단계제목'])}</h2>${(g['3단계'] || []).map(q => `<div class="질문">${글안전(q)}</div>`).join('')}
+      <div class="작">확인 질문 ${(b.확인질문 || []).length}건</div><ol class="목록">${끝12(b.확인질문).map(x => `<li>${x.팀}팀 · ${글안전(x.글)}</li>`).join('')}</ol>`;
+  }
+  return `<h2>1단계 · ${글안전(g['1단계제목'])}</h2><div class="질문">${글안전(b.질문1)}</div>
+    <div class="작">차단기 작동 · 1차 ${(b.차단기수 || {})['1차'] || 0}회 · 2차 ${(b.차단기수 || {})['2차'] || 0}회</div>
+    <ol class="목록">${끝12(b.거래).map(x => `<li>${시각(x.때)} · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))} · ${x.유형 === '송전' ? '송전' : '1대1 교환'} · 간선 ${글안전(x.간선)} · ${글안전(상태[x.상태] || x.상태)}${x.사유 ? ' · ' + 글안전(x.사유) : ''}</li>`).join('')}</ol>`;
+}
+function 시간그리기() {
+  const 막대 = document.getElementById('시간막대'), 글 = document.getElementById('시간글');
+  const t = (v && v.타이머) || {};
+  let 남은 = null;
+  if (t.멈춘남은초 != null) 남은 = t.멈춘남은초;
+  else if (t.끝ms) 남은 = Math.max(0, Math.round((t.끝ms - 서버지금()) / 1000));
+  if (남은 == null || !t.총초) { 막대.style.width = '0'; 글.textContent = ''; return; }
+  막대.style.width = Math.min(100, (남은 / t.총초) * 100) + '%';
+  글.textContent = `${Math.floor(남은 / 60)}:${String(남은 % 60).padStart(2, '0')}${t.멈춘남은초 != null ? ' 멈춤' : ''}`;
+}
+setInterval(시간그리기, 1000);
+// 깜빡임 띠가 4초 뒤 꺼지도록 2초마다 띠만 다시 그림
+setInterval(() => { const 띠 = document.getElementById('띠들'); if (v && !v.없음 && 띠) 띠.innerHTML = 띠그리기(); }, 2000);
+
+function 듣기() {
+  const es = new EventSource(`${바탕}/api/events?screen=1`);
+  es.onmessage = e => { v = JSON.parse(e.data); 받은때 = Date.now(); if (!v.없음) 시계차 = v.서버시각 - 받은때; 그리기(); 시간그리기(); };
+  es.onerror = () => { if (es.readyState === EventSource.CLOSED) setTimeout(듣기, 3000); };
+}
+window.addEventListener('resize', 그리기);
+듣기();
+</script>
+</body>
+</html>
