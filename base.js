@@ -16,7 +16,7 @@ async function api(길, 몸) {
     if (!r.ok) return Object.assign({}, j, { 오류: j.오류 || '처리하지 못했습니다', 상태코드: r.status });
     return j;
   } catch (e) {
-    return { 오류: '서버에 닿지 않습니다. 잠시 뒤 다시 눌러 주십시오', 상태코드: 0 };
+    return { 오류: '연결이 잠깐 끊겼습니다. 조금 뒤에 다시 눌러 주세요', 상태코드: 0 };
   }
 }
 function 글안전(s) {

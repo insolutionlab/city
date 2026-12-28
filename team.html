@@ -70,6 +70,11 @@
 </style>
 </head>
 <body>
+<!-- sol-urlbar · 2026-12-13 소민님 「새 창들은 URL이 없잖아! … 접속한 화면 상단에 URL 표기는 있어야 할 거 아니냐!」 · 참가자 접속 주소를 화면 맨 위에 늘 보입니다(창에 주소창이 없어도 안내할 수 있게) -->
+<div id="sol-urlbar" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px 12px;background:#0B1033;color:#F3F1E6;font:600 13px/1.4 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;letter-spacing:0;text-align:center;position:relative;z-index:9999"><span style="color:#A9B0CC;font-weight:500">참가자 접속</span><span id="sol-urlbar-u" style="user-select:all;overflow-wrap:anywhere">https://mini.tail54b5c5.ts.net/city/team</span><button type="button" id="sol-urlbar-c" style="padding:3px 10px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer">복사</button></div>
+<style>#sol-urlbar{white-space:nowrap}@media (max-width:560px){#sol-urlbar{gap:6px!important;padding:5px 8px!important;font-size:11.5px!important}#sol-urlbar>span:first-child{display:none}#sol-urlbar-u{overflow:hidden;text-overflow:ellipsis;min-width:0}#sol-urlbar{flex-wrap:nowrap!important}}</style><script>/* sol-bar-h · 주소 줄 높이를 --sol-bar 로 알려 꽉 맞춘 화면이 그만큼 줄어듭니다 */(function(){var r=document.getElementById('sol-urlbar');if(!r)return;function 잼(){document.documentElement.style.setProperty('--sol-bar',r.offsetHeight+'px')}잼();addEventListener('resize',잼);if(window.ResizeObserver)new ResizeObserver(잼).observe(r)})();</script>
+<script>(function(){var b=document.getElementById('sol-urlbar-c');if(!b)return;b.addEventListener('click',function(){var u=document.getElementById('sol-urlbar-u').textContent;function 끝(m){b.textContent=m;setTimeout(function(){b.textContent='복사'},1500)}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(u).then(function(){끝('복사됨')},function(){끝('길게 눌러 복사')})}else{끝('길게 눌러 복사')}})})();</script>
+
 <div class="쪽" id="쪽"></div>
 <div class="알림" id="알림"></div>
 <script src="base.js"></script>
@@ -88,7 +93,7 @@ let 듣기 = null;
 const 작성 = { 보낸구역: '', 받는구역: '', 유형: '교환', 보냄자원: '', 수: 1, 받음자원: '' };
 let 질문글 = '';
 let 입장칸 = { 방: new URLSearchParams(location.search).get('r') || '', 팀: '', 이름: '', 번호: '' };
-const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '돌아보기' };
 
 function 알림(글, 좋음) {
   const a = document.getElementById('알림');
@@ -120,7 +125,7 @@ async function 입장화면() {
     <label for="입방">방 코드</label><input id="입방" inputmode="numeric" maxlength="4" autocomplete="off">
     <label for="입팀">팀</label><select id="입팀"><option value="">팀을 고르십시오</option>${선택}</select>
     <label for="입이름">이름</label><input id="입이름" maxlength="12" autocomplete="off">
-    <label for="입번호">개인 번호 4자리</label><input id="입번호" inputmode="numeric" maxlength="4" autocomplete="off">
+    <label for="입번호">게임용 임시 번호 4자리</label><input id="입번호" inputmode="numeric" maxlength="4" autocomplete="off">
     <button class="주 큰단추" id="입장">입장</button>
     <p class="작게">게임 중간 이탈이 되어도, 재접속 시 작성하신 성명과 개인번호를 입력하시면 게임 진행화면으로 재접속 가능합니다.</p>`;
   document.getElementById('입방').value = 입장칸.방;
@@ -133,11 +138,16 @@ function 입장값() {
     이름: document.getElementById('입이름').value.trim(), 번호: document.getElementById('입번호').value.trim() };
 }
 async function 입장하기() {
+  if (입장하기.중) return; // 2026-12-13 오류 고침 · 빠르게 두 번 누르면 입장과 연결이 두 번 되던 것
+  입장하기.중 = true;
+  try { await 입장하기속(); } finally { 입장하기.중 = false; }
+}
+async function 입장하기속() {
   입장칸 = 입장값();
   if (!/^\d{4}$/.test(입장칸.방)) return 알림('방 코드 4자리를 넣어 주십시오');
   if (!입장칸.팀) return 알림('팀을 골라 주십시오');
   if (!입장칸.이름) return 알림('이름을 넣어 주십시오');
-  if (!/^\d{4}$/.test(입장칸.번호)) return 알림('개인 번호는 숫자 4자리입니다');
+  if (!/^\d{4}$/.test(입장칸.번호)) return 알림('게임용 임시 번호는 숫자 4자리입니다');
   const r = await api('join', { 방: 입장칸.방, 팀: Number(입장칸.팀), 이름: 입장칸.이름, 번호: 입장칸.번호 });
   if (r.오류) return 알림(r.오류);
   나 = { id: r.id, 열쇠: r.열쇠 };
@@ -174,19 +184,25 @@ async function 보내기(행동) {
   if (r.오류) { 알림(r.오류); return r; }
   if (r.결과 === '차단기취소') 알림(v.글.알림.차단기);
   else if (r.결과 === '반려') 알림('반려 · ' + (r.사유 || ''));
-  else if (r.결과 === '점등' && r.안켜진 && r.안켜진.length) 알림('점등 · ' + r.켜진.join(', ') + ' · 아직 · ' + r.안켜진.join(', '), true);
+  else if (r.결과 === '점등' && r.안켜진 && r.안켜진.length) 알림('불 켜짐 · ' + r.켜진.join(', ') + ' · 아직 · ' + r.안켜진.join(', '), true);
   else 알림('처리했습니다', true);
   return r;
 }
 
 // ---------- 그리기 ----------
-function 그리기() {
+function 그리기(강제) {
   if (!v || !v.나) return;
+  // 2026-12-13 오류 고침 · 같은 화면이면 다시 쓰지 않고, 고르개를 열었거나 한글을 조합하는 중이면 끝난 뒤에 그립니다(다른 사람 행동마다 고르개가 닫히고 글자 조합이 끊기던 것)
+  const 새글 = 머리() + 본문();
+  if (!강제 && 새글 === 그리기.지난 && 쪽.firstChild) { 시간그리기(); return; }
+  const 지금초점 = document.activeElement;
+  if (!강제 && 지금초점 && 쪽.contains(지금초점) && (지금초점.tagName === 'SELECT' || 조합중)) { 그리기.미룸 = true; 시간그리기(); return; }
+  그리기.미룸 = false; 그리기.지난 = 새글;
   // 초점과 커서 자리 지키기
   const 초점 = document.activeElement && document.activeElement.id;
   const 커서 = 초점 && document.activeElement.selectionStart;
   const 펼침 = [...document.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k);
-  쪽.innerHTML = 머리() + 본문();
+  쪽.innerHTML = 새글;
   펼침.forEach(k => { const d = document.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
   const 질문 = document.getElementById('질문');
   if (질문) 질문.value = 질문글;
@@ -221,12 +237,13 @@ function 상황안내() {
 function 역할카드(펼침) {
   const 카드 = (v.역할카드 || []).map(c => `<dl class="카드"><h2>${글안전(c.카드제목 || c.이름)}</h2>
     <dt>맡은 일</dt><dd>${글안전(c.맡은일)}</dd><dt>개인 화면 확인 정보</dt><dd>${글안전(c.화면정보)}</dd>
-    <dt>조작 단추</dt><dd>${글안전(c.조작)}</dd><dt>팀 회의 필수 기여</dt><dd>${글안전(c.기여)}</dd></dl>`).join('');
+    <dt>조작 단추</dt><dd>${글안전(c.조작)}</dd><dt>팀 회의에서 할 일</dt><dd>${글안전(c.기여)}</dd></dl>`).join('');
   return 펼침 ? `<div class="칸">${v.나.역할 === '지원' ? `<p class="작게">${글안전(v.지원이름)}</p>` : ''}${카드}</div>`
     : `<details data-k="카드"><summary>내 역할 카드</summary>${카드}</details>`;
 }
 function 체험() {
-  const 시험 = (v.사건 || []).filter(e => e.종류 === '시험송전').slice(-1)[0];
+  // 2026-12-13 오류 고침 · 우리 팀이 보냈거나 우리 구역이 받은 시험 송전만 띄웁니다(다른 팀 것도 뜨던 것)
+  const 시험 = (v.사건 || []).filter(e => e.종류 === '시험송전' && (e.팀 === v.나.팀 || v.나.구역들.includes(e.구역))).slice(-1)[0];
   return `<button class="시험단추" data-do="시험송전">시험 송전</button>
     ${시험 ? `<div class="띠 붉">${글안전(시험.글)}</div>` : ''}${역할카드(false)}`;
 }
@@ -263,7 +280,7 @@ function 복구() {
 function 배분칸() {
   return `<div class="칸"><h2>${글안전(역할이름(1))}</h2>${v.내구역.map(z => `
     <h3>${글안전(z.이름)}</h3><div class="보유">보유 · ${자원글(z.보유)}</div>
-    ${z.시설.map(f => `<div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '점등' : '꺼짐'}</span></div>
+    ${z.시설.map(f => `<div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '불 켜짐' : '꺼짐'}</span></div>
       <div class="작게">투입 ${합(f.투입)} · ${자원글(f.투입)}</div>
       <div class="투입칸">${v.자원.map(r => `<div><div><i class="자원점" style="background:${r.색}"></i>${글안전(r.id)} ${(f.투입 || {})[r.id] || 0}</div>
         <div class="단추둘"><button data-do="투입" data-z="${글안전(z.id)}" data-f="${글안전(f.id)}" data-r="${글안전(r.id)}" data-n="-1" aria-label="${글안전(r.id)} 회수">−</button>
@@ -273,9 +290,9 @@ function 시설칸() {
   const 내시설 = [];
   v.내구역.forEach(z => z.시설.forEach(f => { if (f.방법) 내시설.push({ z, f }); }));
   return `<div class="칸"><h2>${글안전([2, 3].filter(가짐).map(역할이름).join(' · '))}</h2>${내시설.map(({ z, f }) => `
-    <div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '점등' : '꺼짐'}</span></div>
+    <div class="시설"><div class="시설제목"><span>${글안전(f.이름)}</span><span class="${f.점등 ? '불' : '꺼짐'}">${f.점등 ? '불 켜짐' : '꺼짐'}</span></div>
     ${f.카드 ? `<p class="작게">${글안전(f.카드)}</p>` : ''}
-    ${f.방법.map((m, i) => `<div class="방법${f.확정방법 === i + 1 ? ' 고름' : ''}">방법 ${i + 1} · ${자원글(m)}${f.확정방법 === i + 1 ? ' <span class="불">확정</span>' : ''}</div>`).join('')}
+    ${f.방법.map((m, i) => `<div class="방법${f.점등 && f.확정방법 === i + 1 ? ' 고름' : ''}">방법 ${i + 1} · ${자원글(m)}${f.점등 && f.확정방법 === i + 1 ? ' <span class="불">확정</span>' : ''}</div>`).join('')}
     </div>`).join('')}</div>`;
 }
 function 감시칸() {
@@ -283,7 +300,7 @@ function 감시칸() {
     const 보유합 = 합(z.보유);
     const 안건 = v.안건.filter(a => a.구역 === z.id);
     return `<h3>${글안전(z.이름)}</h3><p>보유 ${보유합} + 투입 ${z.부하 - 보유합} = 부하 <b class="${z.부하 > z.한계 ? '넘음' : '좋음'}">${z.부하}</b> / 한계 ${z.한계}</p>
-      ${안건.map(a => `<p class="작게">${글안전(a.제목)} · 거래 뒤 예상 <b class="${a.예상부하 > a.한계 ? '넘음' : '좋음'}">${a.예상부하}</b> / ${a.한계}</p>`).join('')}`;
+      ${안건.map(a => `<p class="작게">${글안전(a.제목)} · ${a.종류 === '점등' ? '' : '거래 뒤 '}예상 <b class="${a.예상부하 > a.한계 ? '넘음' : '좋음'}">${a.예상부하}</b> / ${a.한계}</p>`).join('')}`;
   }).join('')}</div>`;
 }
 function 선로칸(읽기만) {
@@ -312,11 +329,11 @@ function 선로칸(읽기만) {
       ${!읽기만 && x.상태 === '대기' ? `<button class="위험" data-do="제안취소" data-id="${글안전(x.id)}">취소</button>` : ''}</div></div>`).join('')}` : '';
   const 받은 = v.받은제안기록.length ? `<h3>받은 제안 결과</h3>${v.받은제안기록.slice(0, 5).map(x => `<p class="작게">${x.번호}번 · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))} · <span class="${상태색(x.상태)}">${글안전(상태글(x))}</span></p>`).join('')}` : '';
   return `<div class="칸"><h2>${글안전(역할이름(5))}</h2>${목록}${양식}${보낸제안}${받은}
-    <details data-k="질문예시"><summary>현장 협상 질문 예시</summary><ul class="글">${(v.글.질문예시 || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul></details></div>`;
+    <details data-k="질문예시"><summary>다른 팀에 물어볼 말 예시</summary><ul class="글">${(v.글.질문예시 || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul></details></div>`;
 }
 function 이름(id) { const z = v.구역목록.find(x => x.id === id); return z ? z.이름 : id; }
 function 요약(x) { return `${x.유형 === '송전' ? '송전' : '1대1 교환'} · 보냄 ${x.보냄.자원} ${x.보냄.수}${x.받음 ? ` · 받음 ${x.받음.자원} ${x.받음.수}` : ''} · 간선 ${x.간선}`; }
-function 상태글(x) { return { 대기: '상대 승인 기다림', 성사: '성사', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' }[x.상태] + (x.사유 ? ` · ${x.사유}` : ''); }
+function 상태글(x) { return { 대기: '상대 팀 답을 기다리는 중', 성사: '거래 완료', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' }[x.상태] + (x.사유 ? ` · ${x.사유}` : ''); }
 function 상태색(s) { return s === '성사' ? '좋음' : s === '대기' ? '작게' : '넘음'; }
 function 짧은이름(이름) { return String(이름 || '').split(' ').slice(1).join(' ') || 이름; }
 function 시설이름(id) { for (const z of v.내구역) for (const f of z.시설) if (f.id === id) return 짧은이름(f.이름); return id; }
@@ -334,12 +351,12 @@ function 기록관칸() {
     const 빈 = [1, 2, 3, 4, 5].filter(r => !a.태그[r] || !a.태그[r].완료);
     const 다 = 빈.length === 0;
     return `<div class="안건"><div class="안건제목">${글안전(a.제목)}</div>${a.요약 ? `<div class="작게">${글안전(a.요약)}</div>` : ''}
-      <ul class="태그목록">${[1, 2, 3, 4, 5].map(r => `<li><span>${r}번 ${글안전(역할이름(r))}</span>${a.태그[r] && a.태그[r].완료
+      <ul class="태그목록">${[1, 2, 3, 4, 5].map(r => `<li><span>${r}번 ${글안전(역할이름(r))}</span>${a.태그[r] && (a.태그[r].완료 || (a.태그[r].값 && typeof a.태그[r].값 === 'object'))
         ? `<span>${글안전(태그값글(r, a.태그[r]))} · ${시각(a.태그[r].때)}${a.태그[r].대리 ? ' · 대리' : ''}</span>` : '<span class="빈">비어 있음</span>'}</li>`).join('')}</ul>
       <div class="작게">${a.모인수} / 5${다 ? '' : ` · 빈 역할 ${빈.join(', ')}번`}</div>
-      <div class="줄"><button class="주" data-do="확정" data-a="${글안전(a.id)}"${다 ? '' : ' disabled'}>${a.종류 === '점등' ? '구역 점등 확정' : '최종 승인'}</button>
+      <div class="줄"><button class="주" data-do="확정" data-a="${글안전(a.id)}"${다 ? '' : ' disabled'}>${a.종류 === '점등' ? '우리 구역 불 켜기 확정' : '최종 승인'}</button>
       ${a.종류 === '받은제안' ? `<button class="위험" data-do="반려" data-a="${글안전(a.id)}">반려</button>` : ''}</div></div>`;
-  }).join('') : '<p class="작게">안건이 없습니다</p>'}</div>`;
+  }).join('') : '<p class="작게">지금 정할 일이 없습니다</p>'}</div>`;
 }
 function 태그칸() {
   const 내 = [1, 2, 3, 4, 5].filter(가짐);
@@ -375,8 +392,8 @@ function 끝() {
   return `${v.완결 ? `<div class="띠 노">${글안전(v.글.알림.도시완결)}</div>` : ''}
     <div class="칸"><p>${글안전(v.글.확인질문안내)}</p>
     <input id="질문" maxlength="200" autocomplete="off">
-    <button class="주 큰단추" data-do="질문보내기">보내기</button>
-    ${v.내확인질문 ? `<p class="작게">보낸 글 · ${글안전(v.내확인질문)}</p>` : ''}</div>`;
+    <button class="주 큰단추" data-do="질문보내기">제출하기</button>
+    ${v.내확인질문 ? `<p class="작게">제출한 질문 · ${글안전(v.내확인질문)}</p>` : ''}</div>`;
 }
 
 // 남은 시간 막대 · 1초마다
@@ -394,11 +411,16 @@ function 시간그리기() {
 setInterval(시간그리기, 1000);
 
 // ---------- 누름 · 고름 ----------
+// 2026-12-13 오류 고침 · 미뤄 둔 그리기는 고르개에서 손을 떼거나 조합이 끝나면 합니다
+let 조합중 = false;
+쪽.addEventListener('compositionstart', () => { 조합중 = true; });
+쪽.addEventListener('compositionend', () => { 조합중 = false; if (그리기.미룸) setTimeout(그리기, 0); });
+쪽.addEventListener('focusout', () => { if (그리기.미룸) setTimeout(그리기, 0); });
 쪽.addEventListener('change', e => {
   const el = e.target;
   if (!el.dataset || !el.dataset.f || !v) return;
   const 칸 = { 보낸구역: '보낸구역', 받는구역: '받는구역', 유형: '유형', 작보냄: '보냄자원', 작받음: '받음자원', 수: '수' }[el.dataset.f];
-  if (칸) { 작성[칸] = el.value; 그리기(); }
+  if (칸) { 작성[칸] = el.value; 그리기(true); }
 });
 쪽.addEventListener('input', e => { if (e.target.id === '질문') 질문글 = e.target.value; });
 쪽.addEventListener('click', async e => {
@@ -421,12 +443,13 @@ setInterval(시간그리기, 1000);
       case '제안취소': await 보내기({ 종류: '제안취소', 제안id: d.id }); break;
       case '태그': await 보내기(Object.assign({ 종류: '태그', 안건: d.a, 역할: Number(d.role), 값: JSON.parse(d.v) }, d.fac ? { 시설: d.fac } : {})); break;
       case '확정': await 보내기({ 종류: '확정', 안건: d.a }); break;
-      case '반려': if (confirm('이 제안을 반려할까요?')) await 보내기({ 종류: '반려', 안건: d.a }); break;
+      case '반려': if (confirm('이 제안을 거절할까요?')) await 보내기({ 종류: '반려', 안건: d.a }); break;
       case '질문보내기': {
         const 글 = (document.getElementById('질문').value || '').trim();
-        if (!글) { 알림('한 줄을 넣어 주십시오'); break; }
+        if (!글) { 알림('확인 질문 한 줄을 입력해 주세요'); break; }
         const r = await 보내기({ 종류: '확인질문', 글 });
-        if (r && r.ok) 질문글 = '';
+        // 2026-12-13 오류 고침 2차 · 보낸 뒤 입력칸 글도 바로 비웁니다(다음 그리기까지 보낸 글이 칸에 남던 것)
+        if (r && r.ok) { 질문글 = ''; const q = document.getElementById('질문'); if (q) q.value = ''; }
         break;
       }
     }

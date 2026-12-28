@@ -11,7 +11,7 @@
   body { overflow-wrap: anywhere; }
   .틀 { display: flex; min-height: 100%; }
   .본 { flex: 1; min-width: 0; padding: 14px; overflow: auto; }
-  .곁 { width: 360px; flex: none; background: #0a1020; border-left: 1px solid #26345a; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+  .곁 { width: 360px; flex: none; background: #0a1020; border-left: 1px solid #26345a; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: calc(100vh - var(--sol-bar, 0px)); position: sticky; top: 0; }
   h1 { font-size: 20px; margin: 0; color: #ffd34d; }
   h2 { font-size: 16px; margin: 14px 0 8px; color: #ffd34d; }
   button { font: inherit; font-weight: 700; padding: 8px 10px; border: 0; border-radius: 9px; background: #2b3a60; color: #fff; cursor: pointer; }
@@ -58,6 +58,11 @@
 </style>
 </head>
 <body>
+<!-- sol-urlbar · 2026-12-13 소민님 「새 창들은 URL이 없잖아! … 접속한 화면 상단에 URL 표기는 있어야 할 거 아니냐!」 · 참가자 접속 주소를 화면 맨 위에 늘 보입니다(창에 주소창이 없어도 안내할 수 있게) -->
+<div id="sol-urlbar" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px 12px;background:#0B1033;color:#F3F1E6;font:600 13px/1.4 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;letter-spacing:0;text-align:center;position:relative;z-index:9999"><span style="color:#A9B0CC;font-weight:500">참가자 접속</span><span id="sol-urlbar-u" style="user-select:all;overflow-wrap:anywhere">https://mini.tail54b5c5.ts.net/city/team</span><button type="button" id="sol-urlbar-c" style="padding:3px 10px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer">복사</button></div>
+<style>#sol-urlbar{white-space:nowrap}@media (max-width:560px){#sol-urlbar{gap:6px!important;padding:5px 8px!important;font-size:11.5px!important}#sol-urlbar>span:first-child{display:none}#sol-urlbar-u{overflow:hidden;text-overflow:ellipsis;min-width:0}#sol-urlbar{flex-wrap:nowrap!important}}</style><script>/* sol-bar-h · 주소 줄 높이를 --sol-bar 로 알려 꽉 맞춘 화면이 그만큼 줄어듭니다 */(function(){var r=document.getElementById('sol-urlbar');if(!r)return;function 잼(){document.documentElement.style.setProperty('--sol-bar',r.offsetHeight+'px')}잼();addEventListener('resize',잼);if(window.ResizeObserver)new ResizeObserver(잼).observe(r)})();</script>
+<script>(function(){var b=document.getElementById('sol-urlbar-c');if(!b)return;b.addEventListener('click',function(){var u=document.getElementById('sol-urlbar-u').textContent;function 끝(m){b.textContent=m;setTimeout(function(){b.textContent='복사'},1500)}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(u).then(function(){끝('복사됨')},function(){끝('길게 눌러 복사')})}else{끝('길게 눌러 복사')}})})();</script>
+
 <div class="틀">
   <div class="본" id="본"></div>
   <div class="곁" id="곁"></div>
@@ -76,7 +81,7 @@ const 학습자주소 = 깃허브 ? location.origin + location.pathname.replace(
 const 화면주소 = 깃허브 ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'screen.html' : location.origin + 바탕 + '/screen';
 const 본 = document.getElementById('본'), 곁 = document.getElementById('곁');
 let v = null, 시계차 = 0, 시나리오 = null;
-const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '돌아보기' };
 let 타이머분 = 8;
 
 async function 강사(길, 몸) {
@@ -107,6 +112,8 @@ async function 방만들기화면() {
 
 // ---------- 그리기 ----------
 function 곁그리기() {
+  // 2026-12-13 오류 고침 · 「강사 도움」 을 펼쳐 둔 채면 다시 그려도 펼친 채로 둡니다(5초마다 접히던 것)
+  const 도움펼침 = !!곁.querySelector('details[data-k="도움"][open]');
   곁.innerHTML = `<h1>불 꺼진 도시</h1>
     <div class="상자"><div class="작게">방 코드</div><div class="방코드">${글안전(v.방코드)}</div>
       <div class="작게">${v.팀수}팀 · ${글안전(단계이름[v.단계] || v.단계)} · <span class="한 ${v.강풍됨 ? '빨' : ''}">한계 ${v.한계}</span></div></div>
@@ -116,15 +123,15 @@ function 곁그리기() {
       <button data-a="체험">시험 송전 체험</button>
       <button data-a="본시작" class="주">본 게임 시작(초기화)</button>
       <button data-a="강풍" class="위험"${v.단계 === '1차' && !v.강풍됨 ? '' : ' disabled'}>강풍 경보 발동</button>
-      <button data-a="야경">결과 공유(야경)</button>
-      <button data-a="복기">복기</button></div>
-      <div class="단추들" style="margin-top:6px">${[1, 2, 3].map(n => `<button data-a="복기단계" data-n="${n}" class="${v.복기단계 === n ? '주' : ''}">복기 ${n}단계</button>`).join('')}</div></div>
+      <button data-a="야경">결과 화면 열기</button>
+      <button data-a="복기">돌아보기</button></div>
+      <div class="단추들" style="margin-top:6px">${[1, 2, 3].map(n => `<button data-a="복기단계" data-n="${n}" class="${v.복기단계 === n ? '주' : ''}">돌아보기 ${n}단계</button>`).join('')}</div></div>
     <div class="상자"><div class="작게">타이머</div><div class="단추들"><input id="분" type="number" min="1" max="120" value="${타이머분}" style="width:70px"> 분
       <button data-a="타이머">시작</button><button data-a="타이머멈춤">멈춤</button><button data-a="타이머이어">이어</button></div>
       <div class="시간" style="margin-top:6px"><i id="시간막대"></i></div><div class="작게" id="시간글"></div></div>
-    <div class="단추들"><button data-a="모의채우기">모의 참가자 채우기</button><button data-a="닫기" class="위험">방 닫기</button></div>
+    <div class="단추들"><button data-a="모의채우기">연습용 참가자 추가</button><button data-a="닫기" class="위험">방 닫기</button></div>
     <div class="상자"><h2 style="margin-top:0">${글안전((v.포스트잇 && v.포스트잇.제목) || '포스트잇 준비표')}</h2>${포스트잇()}</div>
-    <details><summary>강사 도움</summary>
+    <details data-k="도움"${도움펼침 ? ' open' : ''}><summary>강사 도움</summary>
       <p><b>강풍 발동 멘트</b><br>${글안전(v.글.강사 && v.글.강사.강풍멘트)}</p>
       <p><b>막힐 때 힌트</b></p><ul class="기록">${((v.글.강사 && v.글.강사.힌트) || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
       <p><b>진행 중 개입</b></p><ul class="기록">${((v.글.강사 && v.글.강사.개입) || []).map(x => `<li>${글안전(x)}</li>`).join('')}</ul>
@@ -142,8 +149,8 @@ function 본그리기() {
   const 펼침 = [...본.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k);
   const 사람 = v.참가자 || [];
   const 구역 = v.구역상세 || [];
-  본.innerHTML = `<div class="지도" id="지도"></div>
-    <h2>팀 현황 · 입장 ${사람.length}명 · 접속 ${사람.filter(p => p.접속).length}명 · 차단기 ${(v.차단기수['1차'] || 0) + (v.차단기수['2차'] || 0)}회${v.완결 ? ' · <span class="노">도시 복구 완결</span>' : ''}</h2>
+  const 본글 = `<div class="지도" id="지도"></div>
+    <h2>팀 현황 · 입장 ${사람.length}명 · 접속 ${사람.filter(p => p.접속).length}명 · 차단기 ${(v.차단기수['1차'] || 0) + (v.차단기수['2차'] || 0)}회${v.완결 ? ' · <span class="노">도시 복구 완료</span>' : ''}</h2>
     <div class="팀들">${v.팀.map(t => {
       const 팀사람 = 사람.filter(p => p.팀 === t.팀);
       const 팀구역 = 구역.filter(z => z.팀 === t.팀);
@@ -153,12 +160,18 @@ function 본그리기() {
           <button class="작 위험" data-a="빼기" data-id="${글안전(p.id)}" data-name="${글안전(p.이름)}">빼기</button></div>`).join('')}
         ${팀구역.map(z => `<div class="구역줄"><b>${글안전(z.이름)}</b> · 부하 <span class="${z.부하 > z.한계 ? '빨' : ''}">${z.부하}</span> / ${z.한계}${z.경고 ? ' · <span class="빨">경고</span>' : ''} · 점등 ${z.시설.filter(f => f.점등).length} / ${z.시설.length}
           <div class="보정">보유 ${v.자원.map(r => `${자원점(r.id)}${글안전(r.id)} ${z.보유[r.id] || 0} <button data-a="보정" data-z="${글안전(z.id)}" data-r="${글안전(r.id)}" data-n="-1">−</button><button data-a="보정" data-z="${글안전(z.id)}" data-r="${글안전(r.id)}" data-n="1">+</button>`).join(' ')}</div>
-          ${z.시설.map(f => `<div class="작게">${글안전(f.이름)} · 투입 ${자원글(f.투입)}${f.점등 ? ` · <span class="노">점등 방법 ${f.확정방법}</span>` : ''}</div>`).join('')}</div>`).join('')}
+          ${z.시설.map(f => `<div class="작게">${글안전(f.이름)} · 투입 ${자원글(f.투입)}${f.점등 ? ` · <span class="노">불 켜짐 · 방법 ${f.확정방법}</span>` : ''}</div>`).join('')}</div>`).join('')}
         ${t.안건.map(a => 안건줄(t.팀, a)).join('')}</div>`;
     }).join('')}</div>
     <details data-k="사건"><summary>사건 기록</summary><ol class="기록" reversed>${(v.사건 || []).slice().reverse().map(e => `<li>${시각(e.때)} · ${글안전(e.종류)}${e.구역 ? ' · ' + 글안전(이름(e.구역)) : ''}${e.간선 ? ' · 간선 ' + 글안전(e.간선) : ''} · ${글안전(e.글)}</li>`).join('')}</ol></details>
     <details data-k="거래"><summary>거래 기록 ${v.제안.length}건</summary><ol class="기록">${v.제안.map(x => `<li>${x.번호}번 · ${시각(x.결과때 || x.만든때)} · ${글안전(이름(x.보낸구역))} → ${글안전(이름(x.받는구역))} · ${x.유형 === '송전' ? '송전' : '1대1 교환'} · 보냄 ${글안전(x.보냄.자원)} ${x.보냄.수}${x.받음 ? ` · 받음 ${글안전(x.받음.자원)} ${x.받음.수}` : ''} · 간선 ${글안전(x.간선)} · <b>${글안전(x.상태)}</b>${x.사유 ? ' · ' + 글안전(x.사유) : ''}</li>`).join('')}</ol></details>
-    <details data-k="복기"><summary>복기 미리보기</summary>${복기()}</details>`;
+    <details data-k="복기"><summary>돌아보기 미리보기</summary>${복기()}</details>`;
+  // 2026-12-13 오류 고침 · 5초마다 오는 같은 보기로 본문을 다시 쓰지 않고, 대리 태그 고르개를 연 동안은 미룹니다(열어 둔 고르개가 5초마다 닫히던 것)
+  const 같음 = 본글 === 본그리기.지난 && 본.firstChild;
+  const 고르는중 = document.activeElement && document.activeElement.tagName === 'SELECT' && 본.contains(document.activeElement);
+  if (같음 || 고르는중) { 본그리기.미룸 = !같음; 도시지도(document.getElementById('지도'), v, { 크기: '작게', 라벨: true }); return; }
+  본그리기.미룸 = false; 본그리기.지난 = 본글;
+  본.innerHTML = 본글;
   펼침.forEach(k => { const d = 본.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; });
   도시지도(document.getElementById('지도'), v, { 크기: '작게', 라벨: true });
 }
@@ -202,19 +215,22 @@ function 시간그리기() {
 setInterval(시간그리기, 1000);
 
 // ---------- 누름 ----------
+본.addEventListener('focusout', () => { if (본그리기.미룸 && v) setTimeout(() => { if (본그리기.미룸) 본그리기(); }, 0); });
+function 단계넘김확인(이름) { return !(v.단계 === '1차' || v.단계 === '2차') || confirm(`${이름} 단계로 넘어가면 지금 복구 단계로 돌아갈 수 없습니다(본 게임 시작은 처음부터 다시 합니다). 넘어갈까요?`); }
 document.body.addEventListener('input', e => { if (e.target.id === '분') 타이머분 = Number(e.target.value) || 타이머분; });
 document.body.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || !v) return;
   const d = b.dataset;
   switch (d.a) {
-    case '체험': return 행동({ 종류: '단계', 단계: '체험' });
+    // 2026-12-13 오류 고침 · 1차 · 2차 복구 중에 단계 단추를 잘못 누르면 본 게임 시작(초기화) 말고는 돌아갈 길이 없어 한 번 묻습니다
+    case '체험': if (단계넘김확인('시험 송전 체험')) return 행동({ 종류: '단계', 단계: '체험' }); return;
     case '본시작':
-      if (v.단계 !== '대기' && v.단계 !== '체험' && !confirm('지금까지의 자원 · 거래 · 점등 기록을 모두 처음으로 되돌립니다. 시작할까요?')) return;
+      if (v.단계 !== '대기' && v.단계 !== '체험' && !confirm('지금까지의 자원 · 거래 · 불 켜기 기록을 모두 처음으로 되돌립니다. 시작할까요?')) return;
       return 행동({ 종류: '본시작' });
     case '강풍': if (confirm('강풍 경보를 발동할까요? 한 번만 할 수 있습니다.')) return 행동({ 종류: '강풍' }); return;
-    case '야경': return 행동({ 종류: '단계', 단계: '야경' });
-    case '복기': return 행동({ 종류: '단계', 단계: '복기' });
+    case '야경': if (단계넘김확인('결과 화면')) return 행동({ 종류: '단계', 단계: '야경' }); return;
+    case '복기': if (단계넘김확인('돌아보기')) return 행동({ 종류: '단계', 단계: '복기' }); return;
     case '복기단계': return 행동({ 종류: '복기단계', 번호: Number(d.n) });
     case '타이머': return 행동({ 종류: '타이머', 초: Math.round(타이머분 * 60) });
     case '타이머멈춤': return 행동({ 종류: '타이머멈춤' });
@@ -226,7 +242,9 @@ document.body.addEventListener('click', async e => {
     case '대리태그': {
       const sel = 본.querySelector(`select[data-sel="${CSS.escape(d.ag)}"]`);
       if (!sel) return;
+      if (!sel.value) return alert('고르던 역할이 이미 태그되었습니다. 대리 태그할 역할을 다시 골라 주십시오'); // 2026-12-13 오류 고침 · 고른 칸이 사라져 값이 비면 JSON.parse 오류가 나던 것(목록 첫 값으로 엉뚱한 역할을 태그하지 않게 비워 둠)
       const { r, 값, 시설 } = JSON.parse(sel.value);
+      대리방금[d.ag] = sel.value;   // 2026-12-13 오류 고침 2차 · 진행자가 방금 보낸 값은 목록에서 빠져도 빈 칸으로 두지 않습니다(아래 듣기)
       return 행동(Object.assign({ 종류: '대리태그', 팀: Number(d.team), 안건: d.ag, 역할: r, 값 }, 시설 ? { 시설 } : {}));
     }
     case '대리확정': {
@@ -237,6 +255,7 @@ document.body.addEventListener('click', async e => {
   }
 });
 
+const 대리방금 = {};   // 안건마다 진행자가 방금 대리 태그로 보낸 고르개 값
 // ---------- 실시간 ----------
 function 듣기() {
   const es = new EventSource(`${바탕}/api/events?k=${encodeURIComponent(열쇠)}`);
@@ -250,7 +269,9 @@ function 듣기() {
     v = 받은; 시계차 = v.서버시각 - Date.now();
     if (!초점) 곁그리기();
     본그리기();
-    본.querySelectorAll('select[data-sel]').forEach(s => { if (고른[s.dataset.sel]) s.value = 고른[s.dataset.sel]; });
+    // 2026-12-13 오류 고침 · 고르던 값이 목록에 아직 있을 때만 되살립니다(참가자가 먼저 태그해 사라진 값을 넣으면 고르개가 빈 값이 되던 것)
+    // 2026-12-13 오류 고침 2차 · 진행자 자신이 방금 대리 태그해 사라진 값이면 목록 첫 값(다음 빈 역할)을 그대로 둡니다(빈 칸이 되어 다음 누름에 「이미 태그되었습니다」 가 뜨던 것)
+    본.querySelectorAll('select[data-sel]').forEach(s => { const 값 = 고른[s.dataset.sel]; if (!값) return; if ([...s.options].some(o => o.value === 값)) s.value = 값; else if (대리방금[s.dataset.sel] === 값) delete 대리방금[s.dataset.sel]; else s.selectedIndex = -1; });
   };
   es.onerror = () => { if (es.readyState === EventSource.CLOSED) setTimeout(듣기, 3000); };
 }

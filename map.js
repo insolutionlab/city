@@ -107,7 +107,7 @@ function 도시지도(요소, 보기, 옵션) {
       if (이름.startsWith(앞)) 이름 = 이름.slice(앞.length);
       const 글크기 = Math.min(16 * s, (칸너비 * 0.92) / Math.max(3, 이름.length));
       조각.push(`<text x="${cx.toFixed(1)}" y="${(cy + 창 / 2 + 글크기 * 1.25).toFixed(1)}" text-anchor="middle" font-size="${글크기.toFixed(1)}" fill="#cfd8ee">${이스(이름)}</text>`);
-      if (옵션.라벨 && f.확정방법) {
+      if (옵션.라벨 && f.확정방법 && f.점등) { // 2026-12-13 오류 고침 · 회수로 꺼진 시설에는 방법 라벨을 두지 않습니다
         조각.push(`<text x="${cx.toFixed(1)}" y="${(cy + 창 / 2 + 글크기 * 2.5).toFixed(1)}" text-anchor="middle" font-size="${(글크기 * 0.95).toFixed(1)}" font-weight="700" fill="#ffd34d">방법 ${f.확정방법}</text>`);
       }
     });

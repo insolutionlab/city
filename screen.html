@@ -9,7 +9,7 @@
   /* 프로젝터 1920x1080 · 뒤쪽 좌석에서도 읽히게 큰 글자 · 부하 숫자와 시설 방법 조건은 보이지 않음(명세 9절) */
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #070b16; color: #eef2fb; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; overflow: hidden; }
-  .틀 { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; padding: 1.6vh 2vw; gap: 1.2vh; }
+  .틀 { display: grid; grid-template-rows: auto auto 1fr; height: calc(100vh - var(--sol-bar, 0px)); padding: 1.6vh 2vw; gap: 1.2vh; }
   .위 { display: flex; align-items: baseline; gap: 2vw; }
   .위 h1 { margin: 0; font-size: 4.2vh; color: #ffd34d; }
   .위 .단계 { font-size: 3.2vh; color: #cfd8ee; }
@@ -56,7 +56,7 @@
 // 불 꺼진 도시 · 프로젝터 화면 · 2026-12-07 SOL · 계약서 개발/명세_v1.md 9절
 const 바탕 = 서버바탕();
 let v = null, 시계차 = 0, 받은때 = 0;
-const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '복기' };
+const 단계이름 = { 대기: '대기', 체험: '시험 송전 체험', '1차': '1차 복구', '2차': '2차 복구', 야경: '결과 공유', 복기: '돌아보기' };
 function 이름(id) { const z = v && v.구역목록.find(x => x.id === id); return z ? z.이름 : id; }
 function 시각(ms) { return ms ? new Date(ms).toTimeString().slice(0, 5) : ''; }
 function 서버지금() { return Date.now() + 시계차; }
@@ -119,17 +119,18 @@ function 큰띠그리기() {
     return;
   }
   // 완결이면 결과 공유 전까지 큰 띠(복기 화면에서는 가리지 않음)
-  if (v.완결 && v.단계 !== '복기') { 자리.innerHTML = `<div class="큰띠 노" style="top:auto;bottom:4vh">${글안전(v.글.알림.도시완결)}</div>`; return; }
+  // 2026-12-13 오류 고침 · 주석대로 결과 공유(야경) 전까지만 띄웁니다(결과 공유 지도 아래를 덮던 것)
+  if (v.완결 && (v.단계 === '1차' || v.단계 === '2차')) { 자리.innerHTML = `<div class="큰띠 노" style="top:auto;bottom:4vh">${글안전(v.글.알림.도시완결)}</div>`; return; }
   자리.innerHTML = '';
 }
 function 복기그리기() {
   const b = v.복기 || {}, g = v.글.복기 || {};
   const 끝12 = a => (a || []).slice(-12);
-  const 상태 = { 대기: '대기', 성사: '성사', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' };
+  const 상태 = { 대기: '대기', 성사: '거래 완료', 차단기취소: '차단기 취소', 반려: '반려', 취소: '취소' };
   if (v.복기단계 === 2) {
     return `<h2>2단계 · ${글안전(g['2단계제목'])}</h2>${(g['2단계'] || []).map(q => `<div class="질문">${글안전(q)}</div>`).join('')}
-      <div class="두단"><div><div class="작">근거 태그 입력 시각</div><ol class="목록">${끝12(b.태그).map(t => `<li>${시각(t.때)} · ${t.팀}팀 · ${t.역할}번 · ${글안전(t.안건.startsWith('점등:') ? 이름(t.안건.slice(3)) + ' 점등' : '거래 ' + t.안건.slice(4))}${t.대리 ? ' · 대리' : ''}</li>`).join('')}</ol></div>
-      <div><div class="작">가동 방법 전환</div><ol class="목록">${끝12(b.방법전환).map(x => `<li>${시각(x.때)} · ${글안전(x.시설)} · 방법 ${x.전} → 방법 ${x.후}</li>`).join('') || '<li>없음</li>'}</ol></div></div>`;
+      <div class="두단"><div><div class="작">근거 태그 입력 시각</div><ol class="목록">${끝12(b.태그).map(t => `<li>${시각(t.때)} · ${t.팀}팀 · ${t.역할}번 · ${글안전(t.안건.startsWith('점등:') ? 이름(t.안건.slice(3)) + ' 불 켜기' : '거래 ' + t.안건.slice(4))}${t.대리 ? ' · 대리' : ''}</li>`).join('')}</ol></div>
+      <div><div class="작">시설 작동 방식 변경</div><ol class="목록">${끝12(b.방법전환).map(x => `<li>${시각(x.때)} · ${글안전(x.시설)} · 방법 ${x.전} → 방법 ${x.후}</li>`).join('') || '<li>없음</li>'}</ol></div></div>`;
   }
   if (v.복기단계 === 3) {
     return `<h2>3단계 · ${글안전(g['3단계제목'])}</h2>${(g['3단계'] || []).map(q => `<div class="질문">${글안전(q)}</div>`).join('')}
